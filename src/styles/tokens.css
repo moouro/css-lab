@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════
-   CSS Lab — Design Tokens (Editorial Technical / Design Engineering)
+   CSS Lab — Design Tokens (Docs-First Ergonomic / rebeccapurple)
    - Uses @theme for Tailwind CSS v4 typography integration
    - Uses light-dark() for automatic color-scheme resolution
-   - Crisp neutral surfaces, hairline borders, cobalt accent
+   - Ergonomic matte surfaces (#0c0c0e / #fcfcfb) & hairline borders
    ═══════════════════════════════════════════════════════ */
 
 @theme {
@@ -14,55 +14,55 @@
   /* ─── Mandatory: Native browser color-scheme ───────── */
   color-scheme: light dark;
 
-  /* ─── Neutral Scale (Pure Editorial / Dev Tool Neutrals) ─ */
-  --gray-0: #09090b;
-  --gray-1: #0c0c0f;
+  /* ─── Neutral Scale (Ergonomic Charcoal & Soft Paper) ─ */
+  --gray-0: #08080a;
+  --gray-1: #0c0c0e;
   --gray-2: #121216;
-  --gray-3: #1a1a20;
-  --gray-4: #24242c;
-  --gray-5: #32323d;
+  --gray-3: #16161b;
+  --gray-4: #1f1f27;
+  --gray-5: #2d2d37;
   --gray-6: #52525e;
-  --gray-7: #71717a;
-  --gray-8: #a1a1aa;
-  --gray-9: #d4d4d8;
-  --gray-10: #e4e4e7;
-  --gray-11: #ececef;
-  --gray-12: #fafafa;
+  --gray-7: #71717c;
+  --gray-8: #8b8b96;
+  --gray-9: #b4b4be;
+  --gray-10: #d4d4dc;
+  --gray-11: #c8c8d0;
+  --gray-12: #ececef;
 
   /* Light Scale Equivalents */
-  --light-bg: #ffffff;
-  --light-bg-raised: #fafafa;
-  --light-bg-hover: #f4f4f5;
-  --light-bg-inset: #f4f4f5;
-  --light-border: rgb(9 9 11 / 0.08);
-  --light-border-hover: rgb(9 9 11 / 0.16);
-  --light-text: #27272a;
-  --light-text-strong: #09090b;
-  --light-text-muted: #52525b;
+  --light-bg: #fcfcfb;
+  --light-bg-raised: #ffffff;
+  --light-bg-hover: #f4f4f2;
+  --light-bg-inset: #f4f4f2;
+  --light-border: rgb(24 24 27 / 0.09);
+  --light-border-hover: rgb(24 24 27 / 0.18);
+  --light-text: #3f3f46;
+  --light-text-strong: #18181b;
+  --light-text-muted: #64646d;
   --light-text-subtle: #71717a;
 
-  /* ─── Accent Colors (Technical Cobalt) ─────────────── */
-  --color-accent-light: #2563eb;
-  --color-accent-dark: #60a5fa;
+  /* ─── Accent Colors (Official CSS rebeccapurple) ───── */
+  --color-accent-light: #663399;
+  --color-accent-dark: #a78bfa;
   --color-accent: light-dark(var(--color-accent-light), var(--color-accent-dark));
-  --color-accent-hover: light-dark(#1d4ed8, #93c5fd);
-  --color-on-accent: light-dark(#ffffff, #09090b);
-  --color-accent-muted: light-dark(rgb(37 99 235 / 0.08), rgb(96 165 250 / 0.14));
+  --color-accent-hover: light-dark(#562884, #c4b5fd);
+  --color-on-accent: light-dark(#ffffff, #0c0c0e);
+  --color-accent-muted: light-dark(rgb(102 51 153 / 0.08), rgb(167 139 250 / 0.12));
   --accent-muted: var(--color-accent-muted);
 
   /* ─── Semantic Tokens using light-dark() ────────────── */
   --color-bg: light-dark(var(--light-bg), var(--gray-1));
   --color-bg-raised: light-dark(var(--light-bg-raised), var(--gray-2));
   --color-bg-hover: light-dark(var(--light-bg-hover), var(--gray-3));
-  --color-bg-inset: light-dark(var(--light-bg-inset), #141419);
+  --color-bg-inset: light-dark(var(--light-bg-inset), var(--gray-3));
   --color-bg-subtle: var(--color-bg-inset);
-  --color-header-bg: light-dark(rgb(255 255 255 / 0.96), rgb(12 12 15 / 0.96));
+  --color-header-bg: light-dark(rgb(252 252 251 / 0.94), rgb(12 12 14 / 0.94));
 
-  /* Whisper-quiet translucent borders */
-  --color-border: light-dark(rgb(9 9 11 / 0.08), rgb(255 255 255 / 0.09));
-  --color-border-strong: light-dark(rgb(9 9 11 / 0.14), rgb(255 255 255 / 0.15));
-  --color-border-hover: light-dark(rgb(9 9 11 / 0.2), rgb(255 255 255 / 0.22));
-  --color-border-subtle: light-dark(rgb(9 9 11 / 0.05), rgb(255 255 255 / 0.05));
+  /* Hairline translucent borders */
+  --color-border: light-dark(rgb(24 24 27 / 0.09), rgb(255 255 255 / 0.08));
+  --color-border-strong: light-dark(rgb(24 24 27 / 0.14), rgb(255 255 255 / 0.14));
+  --color-border-hover: light-dark(rgb(24 24 27 / 0.18), rgb(255 255 255 / 0.16));
+  --color-border-subtle: light-dark(rgb(24 24 27 / 0.05), rgb(255 255 255 / 0.05));
 
   --color-text: light-dark(var(--light-text), var(--gray-11));
   --color-text-strong: light-dark(var(--light-text-strong), var(--gray-12));
@@ -71,7 +71,7 @@
   --color-text-code: light-dark(var(--light-text-strong), var(--gray-12));
 
   --color-surface: light-dark(#ffffff, #121216);
-  --color-surface-hover: light-dark(#fafafa, #18181e);
+  --color-surface-hover: light-dark(#ffffff, #16161b);
 
   /* ─── Universal Semantic Aliases ───────────────────── */
   --color-fg: var(--color-text);

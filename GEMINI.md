@@ -59,7 +59,7 @@
   - `css-lab-bookmarks`: botão **"Salvar na Memória"** (`BookmarkButton.astro`) + chips na Home.
 - [x] **Playgrounds Responsivos (`Playground.astro`):** slider de espaçamento, presets de largura (`320px`, `640px`, `100%`), redimensionamento horizontal (`resize: horizontal`) e leitura ao vivo em `px` via `ResizeObserver`.
 - [x] **Responsividade & UX Mobile:** zero overflow horizontal (375px–1440px), `PropsTable` sem quebra de palavras no desktop e em cards no mobile, `Checklist` em grid `auto 1fr`, `ThemeToggle` 1-clique (Claro ↔ Escuro) e `LayoutInspector` reposicionado no canto inferior direito (`safe-area-inset-bottom`).
-- [x] **Design Engineering & Identidade Autoral (`emilkowalski/skills` + `human-writing`):** paleta Editorial Neutra + Azul Cobalto Técnico (`#2563EB` / `#60A5FA`), remoção do `.hero-glow` genérico, `HeroLabDemo.astro` (`@container` interativo ao vivo na Home), drawer mobile com `@starting-style` + `--ease-drawer`, curvas `cubic-bezier(0.23, 1, 0.32, 1)` (`150ms/200ms/320ms`), piso touch mobile-native, `:hover` isolado com `@media (hover: hover) and (pointer: fine)`, copy refinado na Home/Footer com link discreto para `mouro.dev` e `DESIGN.md` na raiz.
+- [x] **Redesign Docs-First Ergônomico (`rebeccapurple` + Header 2 Faixas + Sidebar na Home):** superfícies ergonômicas sem fadiga visual (`#0c0c0e` / `#ececef` no escuro e `#fcfcfb` / `#18181b` no claro), acento oficial do CSS `rebeccapurple` (`#663399` / `#a78bfa`), Header em 2 faixas eliminando dropdowns, emblema `CSS` + controles icon-only no topo, Home com sidebar persistente e cards hairline em 2 colunas com progresso local, `<HeroLabDemo />`, FAQ em `<details>` e ajustes de sticky/scroll-margin em `DocLayout.astro`.
 - [x] **Validação:** `astro check` (`0 errors, 0 warnings, 0 hints`) e `astro build` (99 páginas / 88 indexadas).
 
 ---
@@ -90,6 +90,13 @@
   - Evolução da Home para **Modo Documentação Guiada (Opção 2)**: CTA primário *"Começar pelos fundamentos"* (`/flexbox-lab/fundamentals`) ao lado da busca `⌘K`, trilha *"Por onde começar"* em 3 níveis (Iniciante, Intermediário, Dia a dia), `HeroLabDemo.astro` traduzido para português didático e reescrita das introduções dos 9 Hubs eliminando jargões e clichês de IA.
   - Auditoria local via navegador (`1280×800` e `375×812`) sem erros de rede/overflow; corrigido erro de CSP em transições do `ClientRouter` (`data:` em `script-src`) e elevada opacidade de `--color-header-bg` para `0.96`.
   - **Arquivos criados/modificados:** `DESIGN.md`, `GEMINI.md`, `.gitignore`, `public/_headers`, `src/components/home/HeroLabDemo.astro`, `src/layouts/BaseLayout.astro`, `src/layouts/DocLayout.astro`, `src/styles/tokens.css`, `src/styles/global.css`, `src/styles/hubs.css`, `src/components/global/{Header,Footer,CommandPalette}.astro`, `src/components/ui/{ThemeToggle,CodeCopyEnhancer}.astro`, `src/pages/index.astro` e os 9 arquivos `src/pages/*/index.astro`.
+
+- **Sessão 2026-11-30 (Redesign Docs-First Ergônomico + `rebeccapurple`):**
+  - Substituídos dropdowns de navegação por **Header em 2 faixas** (topo com emblema `CSS`, busca centralizada `⌘K`, tema e GitHub icon-only + faixa inferior de abas com underline em `rebeccapurple`).
+  - Aplicada paleta ergonômica sem fadiga visual (`#0c0c0e` no escuro / `#fcfcfb` no claro) e acento oficial do CSS (`#663399` claro / `#a78bfa` escuro) em `tokens.css` e `BaseLayout.astro`.
+  - Home (`src/pages/index.astro`) migrada para **Shell Docs-First** com sidebar fixa à esquerda, Hero editorial alinhado à esquerda, cards hairline em 2 colunas com progresso local (`css-lab-mastered`), `<HeroLabDemo />` compacto e seção FAQ em `<details>`.
+  - Ajustados offsets sticky de `DocLayout.astro` (`7.5rem` / `scroll-margin-block-start: 8rem`) e estilo hairline em `src/styles/hubs.css`.
+  - **Principais arquivos atualizados:** `src/styles/tokens.css`, `src/styles/hubs.css`, `src/layouts/BaseLayout.astro`, `src/layouts/DocLayout.astro`, `src/components/global/Header.astro`, `src/components/home/HeroLabDemo.astro`, `src/pages/index.astro`, `DESIGN.md`, `GEMINI.md`.
 
 ---
 

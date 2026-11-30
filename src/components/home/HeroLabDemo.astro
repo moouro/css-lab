@@ -5,7 +5,8 @@
 <div class="hero-lab" data-hero-lab>
   <div class="hero-lab-toolbar">
     <div class="hero-lab-meta">
-      <span class="hero-lab-label text-xs">Teste ao vivo: mude a largura</span>
+      <span class="hero-lab-kicker font-mono text-xs">Teste rápido</span>
+      <span class="hero-lab-label text-xs">Clique e veja o bloco se adaptar ao espaço (<code>@container</code>)</span>
       <span class="hero-lab-width font-mono text-xs" data-lab-width>100%</span>
     </div>
 
@@ -125,12 +126,11 @@
 <style>
   .hero-lab {
     inline-size: 100%;
-    max-inline-size: 760px;
-    margin-block-start: var(--space-s);
+    max-inline-size: 100%;
+    margin-block-start: 0;
     border-radius: var(--radius-l);
     border: 1px solid var(--color-border);
-    background-color: var(--color-bg-raised);
-    box-shadow: var(--shadow-sm);
+    background-color: var(--color-bg-surface);
     overflow: hidden;
     text-align: start;
   }
@@ -141,20 +141,34 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-xs);
-    padding: 0.65rem 0.9rem;
+    padding: 0.75rem 1rem;
     border-block-end: 1px solid var(--color-border);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
   }
 
   .hero-lab-meta {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .hero-lab-kicker {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-accent);
   }
 
   .hero-lab-label {
     color: var(--color-fg-muted);
-    font-weight: 500;
+    font-weight: 400;
+  }
+
+  .hero-lab-label code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    color: var(--color-text-strong);
   }
 
   .hero-lab-width {

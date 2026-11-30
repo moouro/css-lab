@@ -455,8 +455,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   /* Desktop Sticky Sidebar */
   .desktop-sidebar-sticky {
     position: sticky;
-    inset-block-start: calc(var(--space-xl) + 2rem);
-    max-block-size: calc(100dvh - 6rem);
+    inset-block-start: 7.5rem;
+    max-block-size: calc(100dvh - 8.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -714,8 +714,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
   .toc-sticky {
     position: sticky;
-    inset-block-start: calc(var(--space-xl) + 2rem);
-    max-block-size: calc(100dvh - 6rem);
+    inset-block-start: 7.5rem;
+    max-block-size: calc(100dvh - 8.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -771,7 +771,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   }
 
   .prose-content :global(:is(h2, h3)) {
-    scroll-margin-block-start: 5.5rem;
+    scroll-margin-block-start: 8rem;
   }
 
   .prose-content :global(pre) {

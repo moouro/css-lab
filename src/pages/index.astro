@@ -1,560 +1,712 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Center from '@/components/layout/Center.astro';
 import UiIcon, { type IconName } from '@/components/ui/UiIcon.astro';
 import HeroLabDemo from '@/components/home/HeroLabDemo.astro';
 import { getPublishedCollection } from '@/utils/collections';
 
 const everyLayoutEntries = await getPublishedCollection('every-layout');
+const flexboxEntries = await getPublishedCollection('flexbox-lab');
+const gridEntries = await getPublishedCollection('grid-lab');
+const cqEntries = await getPublishedCollection('container-query-lab');
+const cssModernoEntries = await getPublishedCollection('css-moderno');
+const componentsEntries = await getPublishedCollection('components');
+const snippetsEntries = await getPublishedCollection('snippets');
+const cheatsheetsEntries = await getPublishedCollection('cheatsheets');
+const tokensEntries = await getPublishedCollection('design-tokens');
 
 interface PillarItem {
+  index: string;
   icon: IconName;
   title: string;
   desc: string;
   href: string;
+  prefix: string;
+  total: number;
   badge: string;
 }
 
 const pillars: PillarItem[] = [
   {
-    icon: 'every-layout',
-    title: 'Every Layout Lab',
-    desc: '13 primitivas de layout criadas por Heydon Pickering e Andy Bell para montar telas flexíveis com menos media queries.',
-    href: '/every-layout',
-    badge: '13 primitivas',
-  },
-  {
-    icon: 'css-moderno',
-    title: 'CSS Moderno',
-    desc: 'Nesting nativo, Cascade Layers, :has(), Container Queries, light-dark() e propriedades lógicas direto no navegador.',
-    href: '/css-moderno',
-    badge: '11 tópicos',
-  },
-  {
-    icon: 'grid-lab',
-    title: 'Grid Lab',
-    desc: 'De colunas responsivas com minmax() e auto-fill até subgrid e áreas nomeadas com template-areas.',
-    href: '/grid-lab',
-    badge: '7 tópicos',
-  },
-  {
+    index: '01',
     icon: 'flexbox-lab',
     title: 'Flexbox Lab',
-    desc: 'Alinhamento em linha e coluna, comportamento de flex-basis, quebras automáticas e espaçamento com margin: auto.',
+    desc: 'Alinhamento em linha e coluna, comportamento de flex-basis, quebras e margin: auto.',
     href: '/flexbox-lab',
-    badge: '6 tópicos',
+    prefix: '/flexbox-lab/',
+    total: flexboxEntries.length,
+    badge: `${flexboxEntries.length} tópicos`,
   },
   {
+    index: '02',
+    icon: 'grid-lab',
+    title: 'Grid Lab',
+    desc: 'Colunas responsivas com minmax() e auto-fill, subgrid e áreas com template-areas.',
+    href: '/grid-lab',
+    prefix: '/grid-lab/',
+    total: gridEntries.length,
+    badge: `${gridEntries.length} tópicos`,
+  },
+  {
+    index: '03',
+    icon: 'every-layout',
+    title: 'Every Layout Lab',
+    desc: '13 primitivas de layout combináveis para construir interfaces flexíveis sem excesso de breakpoints.',
+    href: '/every-layout',
+    prefix: '/every-layout/',
+    total: everyLayoutEntries.length,
+    badge: `${everyLayoutEntries.length} primitivas`,
+  },
+  {
+    index: '04',
+    icon: 'css-moderno',
+    title: 'CSS Moderno',
+    desc: 'Nesting nativo, Cascade Layers, :has(), Container Queries, light-dark() e propriedades lógicas.',
+    href: '/css-moderno',
+    prefix: '/css-moderno/',
+    total: cssModernoEntries.length,
+    badge: `${cssModernoEntries.length} tópicos`,
+  },
+  {
+    index: '05',
     icon: 'container-query',
     title: 'Container Query Lab',
-    desc: 'Size queries, style queries e unidades cqi/cqw para componentes que se adaptam ao espaço do elemento pai.',
+    desc: 'Size queries, style queries e unidades cqi/cqw para componentes que respondem ao próprio espaço.',
     href: '/container-query-lab',
-    badge: '5 tópicos',
+    prefix: '/container-query-lab/',
+    total: cqEntries.length,
+    badge: `${cqEntries.length} tópicos`,
   },
   {
+    index: '06',
     icon: 'components',
     title: 'Component Library',
-    desc: 'Botões, modais com <dialog>, abas, accordions e cards com subgrid usando HTML semântico e CSS nativo.',
+    desc: 'Botões, modais com <dialog>, abas, accordions e cards com subgrid usando HTML semântico.',
     href: '/components',
-    badge: '10 guias',
+    prefix: '/components/',
+    total: componentsEntries.length,
+    badge: `${componentsEntries.length} guias`,
   },
   {
+    index: '07',
     icon: 'snippets',
     title: 'Snippets Library',
-    desc: '25 trechos de CSS prontos para copiar: centralização, tipografia fluida, animações leves e padrões comuns.',
+    desc: 'Trechos de CSS prontos para copiar: centralização, tipografia fluida e padrões comuns.',
     href: '/snippets',
-    badge: '25 receitas',
+    prefix: '/snippets/',
+    total: snippetsEntries.length,
+    badge: `${snippetsEntries.length} receitas`,
   },
   {
+    index: '08',
     icon: 'cheatsheets',
     title: 'Cheatsheets',
-    desc: 'Resumos de consulta rápida organizados em tabelas diretas, prontos para ler na tela ou imprimir em A4.',
+    desc: 'Resumos rápidos organizados em tabelas diretas, otimizados para leitura ou impressão em A4.',
     href: '/cheatsheets',
-    badge: '6 guias A4',
+    prefix: '/cheatsheets/',
+    total: cheatsheetsEntries.length,
+    badge: `${cheatsheetsEntries.length} guias A4`,
   },
   {
+    index: '09',
     icon: 'design-tokens',
     title: 'Design Tokens',
-    desc: 'Como organizar cores, tipografia, espaçamento, bordas e sombras com variáveis CSS nativas.',
+    desc: 'Estrutura de cores com light-dark(), escalas fluidas, espaçamentos e bordas em CSS puro.',
     href: '/design-tokens',
-    badge: '5 guias',
+    prefix: '/design-tokens/',
+    total: tokensEntries.length,
+    badge: `${tokensEntries.length} guias`,
   },
 ];
 
-interface LearningStep {
-  step: string;
-  level: string;
+const sidebarGroups: Array<{
   title: string;
-  desc: string;
-  links: Array<{ label: string; href: string }>;
-}
-
-const learningPath: LearningStep[] = [
+  icon: IconName;
+  links: Array<{ label: string; href: string; active?: boolean }>;
+}> = [
   {
-    step: '01',
-    level: 'Iniciante',
-    title: 'Domine as bases de layout',
-    desc: 'Comece entendendo como alinhar elementos em linha com Flexbox e como distribuir colunas e linhas com Grid.',
+    title: 'Comece aqui',
+    icon: 'book-open',
     links: [
-      { label: 'Flexbox Lab', href: '/flexbox-lab/fundamentals' },
-      { label: 'Grid Lab', href: '/grid-lab/fundamentals' },
+      { label: 'Fundamentos do Flexbox', href: '/flexbox-lab/fundamentals', active: true },
+      { label: 'Fundamentos do Grid', href: '/grid-lab/fundamentals' },
+      { label: 'Por onde começar', href: '#trilha' },
     ],
   },
   {
-    step: '02',
-    level: 'Intermediário',
-    title: 'Layouts que se adaptam sozinhos',
-    desc: 'Combine as 13 primitivas do Every Layout com Container Queries para construir páginas que respondem ao espaço.',
+    title: 'Every Layout',
+    icon: 'every-layout',
     links: [
-      { label: 'Every Layout', href: '/every-layout' },
-      { label: 'Container Queries', href: '/container-query-lab/fundamentals' },
+      { label: 'Visão geral (13)', href: '/every-layout' },
+      { label: 'Stack', href: '/every-layout/stack' },
+      { label: 'Sidebar', href: '/every-layout/sidebar' },
+      { label: 'Switcher', href: '/every-layout/switcher' },
+      { label: 'Cluster', href: '/every-layout/cluster' },
+      { label: 'Grid', href: '/every-layout/grid' },
     ],
   },
   {
-    step: '03',
-    level: 'Dia a dia',
-    title: 'Aplique em projetos reais',
-    desc: 'Consulte recursos do CSS moderno, monte componentes sem JavaScript pesado e copie snippets testados.',
+    title: 'CSS Moderno',
+    icon: 'css-moderno',
     links: [
-      { label: 'CSS Moderno', href: '/css-moderno' },
-      { label: 'Snippets', href: '/snippets' },
-      { label: 'Cheatsheets', href: '/cheatsheets' },
+      { label: 'Nesting Nativo', href: '/css-moderno/nesting' },
+      { label: 'Cascade Layers', href: '/css-moderno/cascade-layers' },
+      { label: 'Seletor :has()', href: '/css-moderno/has-selector' },
+      { label: 'Container Queries', href: '/css-moderno/container-queries' },
+      { label: 'light-dark()', href: '/css-moderno/color-scheme' },
+    ],
+  },
+  {
+    title: 'Prática & Consulta',
+    icon: 'snippets',
+    links: [
+      { label: `Componentes (${componentsEntries.length})`, href: '/components' },
+      { label: `Snippets (${snippetsEntries.length})`, href: '/snippets' },
+      { label: `Cheatsheets A4 (${cheatsheetsEntries.length})`, href: '/cheatsheets' },
+      { label: `Design Tokens (${tokensEntries.length})`, href: '/design-tokens' },
     ],
   },
 ];
 
-const quickLinks = [
-  { label: 'Flexbox', href: '/flexbox-lab/fundamentals' },
-  { label: 'Grid', href: '/grid-lab/fundamentals' },
-  { label: 'Every Layout', href: '/every-layout' },
-  { label: 'Snippets', href: '/snippets' },
+const faqItems = [
+  {
+    q: 'Sou iniciante em CSS. Por onde devo começar?',
+    a: 'Comece por Fundamentos do Flexbox e depois avance para Fundamentos do Grid. Com esses dois pilares você já resolve a maior parte dos layouts do dia a dia antes de partir para Every Layout e CSS Moderno.',
+  },
+  {
+    q: 'Qual a diferença prática entre Flexbox e Grid?',
+    a: 'Use Flexbox para distribuir itens em uma direção (menus, cabeçalhos, grupos de botões). Use Grid quando precisar alinhar elementos em linhas e colunas ao mesmo tempo (grades de cards e estrutura de páginas).',
+  },
+  {
+    q: 'Preciso instalar alguma biblioteca para usar os snippets?',
+    a: 'Não. Todos os exemplos e snippets usam CSS e HTML nativos suportados pelos navegadores atuais — basta copiar e adaptar para o seu arquivo de estilos.',
+  },
 ];
 ---
 
-<BaseLayout title="Home — Guia Técnico de CSS Moderno & Layout">
-  <div class="home-page">
-    <!-- Hero Editorial Técnico (sem glow genérico, busca + demo CSS ao vivo) -->
-    <section class="hero-section">
-      <Center max="860px">
-        <div class="hero-inner stack" style="--stack-space: var(--space-s);">
-          <a href="#trilha" class="hero-pill">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span>9 pilares · 88 guias gratuitos · do básico ao avançado</span>
-            <UiIcon name="arrow-down" size={13} />
+<BaseLayout title="Documentação & Guia Prático de CSS Moderno">
+  <div class="home-shell">
+    <!-- Left Persistent Docs Sidebar (Desktop > 1024px) -->
+    <aside class="home-sidebar" aria-label="Navegação da documentação">
+      <div class="home-sidebar-inner">
+        <div class="home-sidebar-top">
+          <a href="/" class="side-link side-link--home active" aria-current="page">Início</a>
+          <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
+          <a href="#faq" class="side-link">Perguntas frequentes</a>
+        </div>
+
+        {sidebarGroups.map((group) => (
+          <div class="side-group">
+            <div class="side-group-title font-mono">
+              <UiIcon name={group.icon} size={14} />
+              <span>{group.title}</span>
+            </div>
+            <ul class="side-list">
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} class:list={['side-link', { 'side-link--highlight': link.active }]}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </aside>
+
+    <!-- Main Documentation Column -->
+    <div class="home-main stack" style="--stack-space: var(--space-2xl);">
+      <!-- Editorial Docs Hero -->
+      <section class="hero-section stack" style="--stack-space: var(--space-s);">
+        <span class="hero-kicker font-mono">Documentação &amp; Laboratório Interativo</span>
+
+        <h1 class="hero-title">
+          Aprenda e consulte CSS moderno no seu ritmo.
+        </h1>
+
+        <p class="hero-desc text-lg text-muted">
+          88 guias diretos com exemplos ao vivo — do básico de Flexbox e Grid até padrões de produção.
+        </p>
+
+        <div class="hero-actions-bar">
+          <a href="/flexbox-lab/fundamentals" class="hero-primary-cta">
+            <span>Começar pelos fundamentos</span>
+            <UiIcon name="arrow-right" size={16} />
           </a>
 
-          <h1 class="hero-title">
-            Aprenda e consulte CSS moderno na prática.
-          </h1>
-
-          <p class="hero-desc text-lg text-muted">
-            Guias diretos sobre Flexbox, Grid, layout responsivo e componentes nativos — com exemplos interativos para estudar no seu ritmo ou consultar no dia a dia.
-          </p>
-
-          <!-- Ação Principal (Iniciante) + Busca Rápida (Consulta) -->
-          <div class="hero-actions-bar">
-            <a href="/flexbox-lab/fundamentals" class="hero-primary-cta">
-              <span>Começar pelos fundamentos</span>
-              <UiIcon name="arrow-right" size={16} />
-            </a>
-
-            <button
-              type="button"
-              class="hero-search-bar"
-              data-open-search
-              aria-label="Abrir busca rápida por guias, propriedades e snippets (Atalho: Cmd+K ou Ctrl+K)"
-            >
-              <span class="hero-search-left">
-                <UiIcon name="search" size={17} class="hero-search-icon" />
-                <span class="hero-search-placeholder">Buscar propriedades, guias ou snippets...</span>
-              </span>
-              <kbd class="hero-search-kbd font-mono">⌘K</kbd>
-            </button>
-          </div>
-
-          <!-- Acesso Rápido -->
-          <div class="quick-links cluster" style="--cluster-space: var(--space-2xs); justify-content: center;">
-            <span class="quick-links-label text-xs text-muted">Acesso rápido:</span>
-            {quickLinks.map((item) => (
-              <a href={item.href} class="quick-link-pill text-xs">
-                {item.label}
-              </a>
-            ))}
-          </div>
-
-          <!-- Mini Laboratório Interativo (@container ao vivo) -->
-          <HeroLabDemo />
+          <button
+            type="button"
+            class="hero-search-bar"
+            data-open-search
+            aria-label="Abrir busca rápida por guias, propriedades e snippets (Atalho: Cmd+K ou Ctrl+K)"
+          >
+            <span class="hero-search-left">
+              <UiIcon name="search" size={16} class="hero-search-icon" />
+              <span class="hero-search-placeholder">Buscar :has(), subgrid, flex-basis...</span>
+            </span>
+            <kbd class="hero-search-kbd font-mono">⌘K</kbd>
+          </button>
         </div>
-      </Center>
-    </section>
+      </section>
 
-    <div class="home-sections stack" style="--stack-space: var(--space-2xl);">
       <!-- Continuar Estudando (Últimos 3 guias em localStorage) -->
       <section class="recent-section" id="recent-section" style="display: none;">
-        <Center max="1140px">
-          <div class="stack" style="--stack-space: var(--space-s);">
-            <div class="section-header">
-              <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="section-kicker text-xs font-semibold text-accent">
-                  <UiIcon name="clock" size={13} />
-                  <span>Histórico local</span>
-                </span>
-                <h2 class="section-title">Continuar estudando</h2>
-              </div>
+        <div class="stack" style="--stack-space: var(--space-s);">
+          <div class="section-header">
+            <div class="stack" style="--stack-space: 0.2rem;">
+              <span class="section-kicker font-mono text-xs text-accent">
+                <UiIcon name="clock" size={13} />
+                <span>Histórico local</span>
+              </span>
+              <h2 class="section-title">Continuar estudando</h2>
             </div>
-            <div id="recent-container" class="recent-grid"></div>
           </div>
-        </Center>
+          <div id="recent-container" class="recent-grid"></div>
+        </div>
       </section>
 
-      <!-- Minha Segunda Memória (Favoritos do Usuário via LocalStorage) -->
+      <!-- Favoritos Salvos Localmente -->
       <section class="bookmarks-section" id="bookmarks-section" style="display: none;">
-        <Center max="1140px">
-          <div class="stack" style="--stack-space: var(--space-s);">
-            <div class="section-header">
-              <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="section-kicker text-xs font-semibold text-accent">
-                  <UiIcon name="star" size={13} />
-                  <span>Salvos localmente</span>
+        <div class="stack" style="--stack-space: var(--space-s);">
+          <div class="section-header">
+            <div class="stack" style="--stack-space: 0.2rem;">
+              <span class="section-kicker font-mono text-xs text-accent">
+                <UiIcon name="star" size={13} />
+                <span>Salvos localmente</span>
+              </span>
+              <h2 class="section-title">Guias salvos</h2>
+            </div>
+          </div>
+          <div id="bookmarks-container" class="cluster" style="--cluster-space: var(--space-2xs);"></div>
+        </div>
+      </section>
+
+      <!-- Pilares em Cards Hairline (2 Colunas) -->
+      <section class="pillars-section stack" id="trilha" style="--stack-space: var(--space-m);">
+        <div class="section-header">
+          <div class="stack" style="--stack-space: 0.2rem;">
+            <span class="section-kicker font-mono text-xs text-accent">Explorar documentação</span>
+            <h2 class="section-title">Pilares do CSS Lab</h2>
+          </div>
+          <p class="section-subtitle text-sm text-muted">
+            Comece pelos fundamentos ou acesse direto um guia de referência.
+          </p>
+        </div>
+
+        <div class="pillars-grid" id="pilares">
+          {pillars.map((pillar) => (
+            <a
+              href={pillar.href}
+              class="pillar-card"
+              data-pillar-prefix={pillar.prefix}
+              data-pillar-total={pillar.total}
+            >
+              <div class="pillar-top">
+                <UiIcon name={pillar.icon} size={18} class="pillar-icon" />
+                <span class="pillar-meta font-mono text-xs" data-pillar-meta>
+                  {pillar.index} · {pillar.badge}
                 </span>
-                <h2 class="section-title">Minha Segunda Memória</h2>
               </div>
-            </div>
-            <div id="bookmarks-container" class="cluster" style="--cluster-space: var(--space-2xs);"></div>
-          </div>
-        </Center>
+
+              <div class="pillar-content">
+                <h3 class="pillar-title">
+                  <span>{pillar.title}</span>
+                  <UiIcon name="arrow-right" size={14} class="pillar-arrow" />
+                </h3>
+                <p class="pillar-desc text-sm text-muted">{pillar.desc}</p>
+              </div>
+
+              <div class="pillar-progress-track" data-pillar-progress-track style="display: none;">
+                <div class="pillar-progress-bar" data-pillar-progress-bar></div>
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
 
-      <script>
-        interface BookmarkItem {
-          title: string;
-          url: string;
-        }
-
-        interface RecentItem {
-          title: string;
-          url: string;
-          section: string;
-        }
-
-        function isSafeLocalUrl(val: unknown): val is string {
-          return typeof val === 'string' && val.startsWith('/') && !val.startsWith('//');
-        }
-
-        function isValidBookmark(item: unknown): item is BookmarkItem {
-          if (!item || typeof item !== 'object') return false;
-          const candidate = item as Record<string, unknown>;
-          return isSafeLocalUrl(candidate.url) && typeof candidate.title === 'string';
-        }
-
-        function isValidRecent(item: unknown): item is RecentItem {
-          if (!item || typeof item !== 'object') return false;
-          const candidate = item as Record<string, unknown>;
-          return (
-            isSafeLocalUrl(candidate.url) &&
-            typeof candidate.title === 'string' &&
-            typeof candidate.section === 'string'
-          );
-        }
-
-        function renderRecent(): void {
-          try {
-            const rawRecent = localStorage.getItem('css-lab-recent');
-            const rawMastered = localStorage.getItem('css-lab-mastered');
-            const section = document.getElementById('recent-section');
-            const container = document.getElementById('recent-container');
-            if (!section || !container) return;
-
-            const parsedRecent: unknown = rawRecent ? JSON.parse(rawRecent) : [];
-            const items = Array.isArray(parsedRecent) ? parsedRecent.filter(isValidRecent).slice(0, 3) : [];
-
-            const parsedMastered: unknown = rawMastered ? JSON.parse(rawMastered) : [];
-            const masteredUrls = new Set(
-              Array.isArray(parsedMastered) ? parsedMastered.filter(isSafeLocalUrl) : []
-            );
-
-            if (items.length === 0) {
-              section.style.display = 'none';
-              container.replaceChildren();
-              return;
-            }
-
-            section.style.display = 'block';
-            const cards = items.map((item) => {
-              const link = document.createElement('a');
-              link.href = item.url;
-              link.className = 'recent-card';
-
-              const top = document.createElement('div');
-              top.className = 'recent-top';
-
-              const sec = document.createElement('span');
-              sec.className = 'recent-section-tag font-mono text-xs';
-              sec.textContent = item.section;
-              top.append(sec);
-
-              if (masteredUrls.has(item.url)) {
-                const pill = document.createElement('span');
-                pill.className = 'recent-mastered-pill font-mono text-xs';
-                pill.textContent = 'Dominado';
-                top.append(pill);
-              }
-
-              const titleEl = document.createElement('strong');
-              titleEl.className = 'recent-title';
-              titleEl.textContent = item.title;
-
-              link.append(top, titleEl);
-              return link;
-            });
-
-            container.replaceChildren(...cards);
-          } catch {
-            // Ignora JSON inválido ou bloqueio de storage
-          }
-        }
-
-        function renderBookmarks(): void {
-          try {
-            const raw = localStorage.getItem('css-lab-bookmarks');
-            const section = document.getElementById('bookmarks-section');
-            const container = document.getElementById('bookmarks-container');
-            if (!section || !container) return;
-
-            const parsed: unknown = raw ? JSON.parse(raw) : [];
-            const items = Array.isArray(parsed) ? parsed.filter(isValidBookmark) : [];
-
-            if (items.length === 0) {
-              section.style.display = 'none';
-              container.replaceChildren();
-              return;
-            }
-
-            section.style.display = 'block';
-            const chips = items.map((item) => {
-              const link = document.createElement('a');
-              link.href = item.url;
-              link.className = 'bookmark-chip';
-
-              const dot = document.createElement('span');
-              dot.className = 'bookmark-dot';
-              dot.setAttribute('aria-hidden', 'true');
-
-              const label = document.createElement('span');
-              label.textContent = item.title;
-
-              link.append(dot, label);
-              return link;
-            });
-
-            container.replaceChildren(...chips);
-          } catch {
-            // Ignora JSON inválido ou bloqueio de storage
-          }
-        }
-
-        function syncHomeLocalMemory(): void {
-          renderRecent();
-          renderBookmarks();
-        }
-
-        syncHomeLocalMemory();
-        document.addEventListener('astro:page-load', syncHomeLocalMemory);
-      </script>
-
-      <!-- Trilha de Estudo: Por onde começar -->
-      <section class="path-section" id="trilha">
-        <Center max="1140px">
-          <div class="stack" style="--stack-space: var(--space-m);">
-            <div class="section-header">
-              <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="section-kicker text-xs font-semibold text-accent">Trilha sugerida</span>
-                <h2 class="section-title">Por onde começar</h2>
-              </div>
-              <p class="section-subtitle text-sm text-muted">
-                Novo em CSS ou revisando a base? Siga os três passos abaixo na ordem.
-              </p>
-            </div>
-
-            <div class="path-grid">
-              {learningPath.map((item) => (
-                <article class="path-card">
-                  <div class="path-card-top">
-                    <span class="path-step font-mono text-xs">{item.step}</span>
-                    <span class="path-level text-xs font-medium">{item.level}</span>
-                  </div>
-                  <div class="path-card-body">
-                    <h3 class="path-title">{item.title}</h3>
-                    <p class="path-desc text-sm text-muted">{item.desc}</p>
-                  </div>
-                  <div class="path-links">
-                    {item.links.map((link) => (
-                      <a href={link.href} class="path-link text-xs font-medium">
-                        <span>{link.label}</span>
-                        <UiIcon name="arrow-right" size={13} />
-                      </a>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </Center>
+      <!-- Teste Rápido Interativo (@container ao vivo) -->
+      <section aria-label="Teste rápido de CSS" class="stack" style="--stack-space: var(--space-s);">
+        <HeroLabDemo />
       </section>
 
-      <!-- Pilares de Conhecimento -->
-      <section class="pillars-section" id="pilares">
-        <Center max="1140px">
-          <div class="stack" style="--stack-space: var(--space-m);">
-            <div class="section-header">
-              <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="section-kicker text-xs font-semibold text-accent">Explorar documentação</span>
-                <h2 class="section-title">Pilares Fundamentais</h2>
+      <!-- Perguntas Frequentes (Accordions Nativos <details>) -->
+      <section class="faq-section stack" id="faq" style="--stack-space: var(--space-s);">
+        <div class="stack" style="--stack-space: 0.2rem;">
+          <span class="section-kicker font-mono text-xs text-accent">Dúvidas comuns</span>
+          <h2 class="section-title">Perguntas frequentes</h2>
+        </div>
+
+        <div class="faq-list">
+          {faqItems.map((item) => (
+            <details class="faq-item">
+              <summary class="faq-summary">
+                <span>{item.q}</span>
+                <UiIcon name="chevron-down" size={16} class="faq-chevron" />
+              </summary>
+              <div class="faq-body text-sm text-muted">
+                {item.a}
               </div>
-              <p class="section-subtitle text-sm text-muted">
-                Escolha um pilar para consultar propriedades, exemplos e código pronto.
-              </p>
-            </div>
-
-            <div class="pillars-grid">
-              {pillars.map((pillar) => (
-                <a href={pillar.href} class="pillar-card">
-                  <div class="pillar-top">
-                    <span class="pillar-icon-badge" aria-hidden="true">
-                      <UiIcon name={pillar.icon} size={20} />
-                    </span>
-                    <span class="pillar-badge text-xs font-mono">{pillar.badge}</span>
-                  </div>
-
-                  <div class="pillar-content">
-                    <h3 class="pillar-title">
-                      <span>{pillar.title}</span>
-                      <UiIcon name="arrow-right" size={15} class="pillar-arrow" />
-                    </h3>
-                    <p class="pillar-desc text-sm text-muted">{pillar.desc}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </Center>
+            </details>
+          ))}
+        </div>
       </section>
 
-      <!-- Every Layout: As 13 Primitivas -->
-      <section class="primitives-section">
-        <Center max="1140px">
-          <div class="stack" style="--stack-space: var(--space-m);">
-            <div class="section-header">
-              <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="section-kicker text-xs font-semibold text-accent">Every Layout</span>
-                <h2 class="section-title">As 13 Primitivas de Layout</h2>
-              </div>
-              <a href="/every-layout" class="section-all-link text-sm font-medium">
-                <span>Ver visão geral</span>
-                <UiIcon name="arrow-right" size={14} />
-              </a>
-            </div>
-
-            <div class="primitives-list" role="list">
-              {everyLayoutEntries.map((entry) => (
-                <a href={`/every-layout/${entry.id}`} class="primitive-row" role="listitem">
-                  <span class="primitive-order font-mono text-xs text-muted">
-                    {String(entry.data.order).padStart(2, '0')}
-                  </span>
-                  <strong class="primitive-name">{entry.data.title}</strong>
-                  <span class="primitive-desc text-sm text-muted">{entry.data.problem}</span>
-                  <div class="primitive-meta">
-                    <span class="badge-difficulty font-mono text-xs">{entry.data.difficulty}</span>
-                    <UiIcon name="arrow-right" size={14} class="primitive-arrow" />
-                  </div>
-                </a>
-              ))}
-            </div>
+      <!-- As 13 Primitivas (Lista Hairline) -->
+      <section class="primitives-section stack" style="--stack-space: var(--space-m);">
+        <div class="section-header">
+          <div class="stack" style="--stack-space: 0.2rem;">
+            <span class="section-kicker font-mono text-xs text-accent">Every Layout</span>
+            <h2 class="section-title">As 13 Primitivas de Layout</h2>
           </div>
-        </Center>
+          <a href="/every-layout" class="section-all-link text-sm font-medium">
+            <span>Ver visão geral</span>
+            <UiIcon name="arrow-right" size={14} />
+          </a>
+        </div>
+
+        <div class="primitives-list" role="list">
+          {everyLayoutEntries.map((entry) => (
+            <a href={`/every-layout/${entry.id}`} class="primitive-row" role="listitem">
+              <span class="primitive-order font-mono text-xs text-muted">
+                {String(entry.data.order).padStart(2, '0')}
+              </span>
+              <strong class="primitive-name">{entry.data.title}</strong>
+              <span class="primitive-desc text-sm text-muted">{entry.data.problem}</span>
+              <div class="primitive-meta">
+                <span class="badge-difficulty font-mono text-xs">{entry.data.difficulty}</span>
+                <UiIcon name="arrow-right" size={14} class="primitive-arrow" />
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
     </div>
   </div>
 </BaseLayout>
 
+<script>
+  interface BookmarkItem {
+    title: string;
+    url: string;
+  }
+
+  interface RecentItem {
+    title: string;
+    url: string;
+    section: string;
+  }
+
+  function isSafeLocalUrl(val: unknown): val is string {
+    return typeof val === 'string' && val.startsWith('/') && !val.startsWith('//');
+  }
+
+  function isValidBookmark(item: unknown): item is BookmarkItem {
+    if (!item || typeof item !== 'object') return false;
+    const candidate = item as Record<string, unknown>;
+    return isSafeLocalUrl(candidate.url) && typeof candidate.title === 'string';
+  }
+
+  function isValidRecent(item: unknown): item is RecentItem {
+    if (!item || typeof item !== 'object') return false;
+    const candidate = item as Record<string, unknown>;
+    return (
+      isSafeLocalUrl(candidate.url) &&
+      typeof candidate.title === 'string' &&
+      typeof candidate.section === 'string'
+    );
+  }
+
+  function getMasteredUrls(): string[] {
+    try {
+      const rawMastered = localStorage.getItem('css-lab-mastered');
+      const parsedMastered: unknown = rawMastered ? JSON.parse(rawMastered) : [];
+      return Array.isArray(parsedMastered) ? parsedMastered.filter(isSafeLocalUrl) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderRecent(): void {
+    try {
+      const rawRecent = localStorage.getItem('css-lab-recent');
+      const section = document.getElementById('recent-section');
+      const container = document.getElementById('recent-container');
+      if (!section || !container) return;
+
+      const parsedRecent: unknown = rawRecent ? JSON.parse(rawRecent) : [];
+      const items = Array.isArray(parsedRecent) ? parsedRecent.filter(isValidRecent).slice(0, 3) : [];
+      const masteredUrls = new Set(getMasteredUrls());
+
+      if (items.length === 0) {
+        section.style.display = 'none';
+        container.replaceChildren();
+        return;
+      }
+
+      section.style.display = 'block';
+      const cards = items.map((item) => {
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.className = 'recent-card';
+
+        const top = document.createElement('div');
+        top.className = 'recent-top';
+
+        const sec = document.createElement('span');
+        sec.className = 'recent-section-tag font-mono text-xs';
+        sec.textContent = item.section;
+        top.append(sec);
+
+        if (masteredUrls.has(item.url)) {
+          const pill = document.createElement('span');
+          pill.className = 'recent-mastered-pill font-mono text-xs';
+          pill.textContent = 'Dominado';
+          top.append(pill);
+        }
+
+        const titleEl = document.createElement('strong');
+        titleEl.className = 'recent-title';
+        titleEl.textContent = item.title;
+
+        link.append(top, titleEl);
+        return link;
+      });
+
+      container.replaceChildren(...cards);
+    } catch {
+      // Ignora JSON inválido ou bloqueio de storage
+    }
+  }
+
+  function renderBookmarks(): void {
+    try {
+      const raw = localStorage.getItem('css-lab-bookmarks');
+      const section = document.getElementById('bookmarks-section');
+      const container = document.getElementById('bookmarks-container');
+      if (!section || !container) return;
+
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      const items = Array.isArray(parsed) ? parsed.filter(isValidBookmark) : [];
+
+      if (items.length === 0) {
+        section.style.display = 'none';
+        container.replaceChildren();
+        return;
+      }
+
+      section.style.display = 'block';
+      const chips = items.map((item) => {
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.className = 'bookmark-chip';
+
+        const dot = document.createElement('span');
+        dot.className = 'bookmark-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+        label.textContent = item.title;
+
+        link.append(dot, label);
+        return link;
+      });
+
+      container.replaceChildren(...chips);
+    } catch {
+      // Ignora JSON inválido ou bloqueio de storage
+    }
+  }
+
+  function renderPillarProgress(): void {
+    const masteredUrls = getMasteredUrls();
+    if (masteredUrls.length === 0) return;
+
+    document.querySelectorAll<HTMLElement>('.pillar-card[data-pillar-prefix]').forEach((card) => {
+      const prefix = card.dataset.pillarPrefix || '';
+      const total = Number(card.dataset.pillarTotal || '0');
+      if (!prefix || total <= 0) return;
+
+      const done = masteredUrls.filter((u) => u.startsWith(prefix)).length;
+      const track = card.querySelector<HTMLElement>('[data-pillar-progress-track]');
+      const bar = card.querySelector<HTMLElement>('[data-pillar-progress-bar]');
+      const meta = card.querySelector<HTMLElement>('[data-pillar-meta]');
+      if (!track || !bar || !meta) return;
+
+      if (done > 0) {
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        track.style.display = 'block';
+        bar.style.inlineSize = `${pct}%`;
+        const idxPrefix = meta.textContent?.split('·')[0]?.trim() || '';
+        meta.textContent = `${idxPrefix} · ${done}/${total} dominados`;
+        meta.classList.add('text-accent');
+      } else {
+        track.style.display = 'none';
+      }
+    });
+  }
+
+  function syncHomeLocalMemory(): void {
+    renderRecent();
+    renderBookmarks();
+    renderPillarProgress();
+  }
+
+  syncHomeLocalMemory();
+  document.addEventListener('astro:page-load', syncHomeLocalMemory);
+</script>
+
 <style>
-  .home-page {
-    position: relative;
-    overflow-x: clip;
-    padding-block-end: var(--space-3xl);
+  /* ─── Docs-First Shell (1400px + Left Sticky Sidebar) ── */
+  .home-shell {
+    max-inline-size: 1400px;
+    margin-inline: auto;
+    padding-inline: var(--space-m);
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5rem;
   }
 
-  /* ─── Hero Editorial Técnico ───────────────────────── */
-  .hero-section {
-    position: relative;
-    padding-block: var(--space-xl) var(--space-l);
-    padding-inline: var(--space-s);
+  .home-sidebar {
+    inline-size: 16rem;
+    flex-shrink: 0;
+    border-inline-end: 1px solid var(--color-border);
+    padding-block: var(--space-l);
+    padding-inline-end: var(--space-s);
+    position: sticky;
+    inset-block-start: 6.5rem;
+    max-block-size: calc(100dvh - 6.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
-  .hero-inner {
-    position: relative;
-    z-index: 1;
-    align-items: center;
-    text-align: center;
+  .home-sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
-  .hero-pill {
+  .home-sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block-end: var(--space-s);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .side-group-title {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
+    padding-inline: 0.6rem;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+
+  .side-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    padding: 0.38rem 0.62rem;
+    border-radius: var(--radius-s);
+    font-size: 13.5px;
     color: var(--color-fg-muted);
-    font-size: var(--step--2);
-    font-weight: 500;
     text-decoration: none;
-    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    border-inline-start: 2px solid transparent;
+    transition: color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .side-link.active,
+  .side-link--highlight {
+    color: var(--color-accent);
+    background-color: var(--color-accent-muted);
+    border-inline-start-color: var(--color-accent);
+    font-weight: 500;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .hero-pill:hover {
-      border-color: var(--color-border-hover);
+    .side-link:not(.active):not(.side-link--highlight):hover {
       color: var(--color-text-strong);
+      background-color: var(--color-bg-hover);
       text-decoration: none;
     }
   }
 
-  .pill-dot {
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: var(--radius-full);
-    background-color: var(--color-accent);
+  .home-main {
+    flex: 1 1 0%;
+    max-inline-size: 52rem;
+    min-inline-size: 0;
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+
+  @media (max-width: 1024px) {
+    .home-shell {
+      padding-inline: var(--space-s);
+      display: block;
+    }
+    .home-sidebar {
+      display: none;
+    }
+    .home-main {
+      max-inline-size: 100%;
+      padding-block: var(--space-l) var(--space-2xl);
+    }
+  }
+
+  /* ─── Editorial Docs Hero (Left-aligned) ───────────── */
+  .hero-section {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .hero-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
   }
 
   .hero-title {
-    font-size: var(--step-4);
+    font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.5rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.12;
+    line-height: 1.14;
     margin: 0;
-    max-inline-size: 22ch;
+    max-inline-size: 26ch;
     color: var(--color-text-strong);
   }
 
   .hero-desc {
-    max-inline-size: 56ch;
+    max-inline-size: 58ch;
     margin: 0;
     line-height: 1.6;
   }
 
-  /* Ação Principal + Barra de Busca */
   .hero-actions-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: var(--space-xs);
     inline-size: 100%;
-    max-inline-size: 720px;
-    padding-block-start: var(--space-xs);
+    padding-block-start: var(--space-2xs);
   }
 
   .hero-primary-cta {
@@ -562,8 +714,8 @@ const quickLinks = [
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.78rem 1.25rem;
-    min-block-size: 48px;
+    padding: 0.72rem 1.15rem;
+    min-block-size: 46px;
     border-radius: var(--radius-m);
     background-color: var(--color-accent);
     color: var(--color-on-accent);
@@ -571,7 +723,6 @@ const quickLinks = [
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    box-shadow: var(--shadow-sm);
     transition: background-color var(--duration-fast) var(--ease-out),
                 transform 120ms var(--ease-out);
   }
@@ -589,138 +740,40 @@ const quickLinks = [
   }
 
   .hero-search-bar {
-    flex: 1 1 280px;
-    max-inline-size: 420px;
+    flex: 1 1 260px;
+    max-inline-size: 440px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-s);
     inline-size: 100%;
-    padding: 0.78rem 0.95rem 0.78rem 1.05rem;
+    padding: 0.72rem 0.9rem;
     border-radius: var(--radius-m);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border: 1px solid var(--color-border-strong);
-    box-shadow: var(--shadow-sm);
     color: var(--color-fg-muted);
     font-family: inherit;
     font-size: var(--step--1);
     cursor: pointer;
-    min-block-size: 48px;
+    min-block-size: 46px;
     transition: border-color var(--duration-fast) var(--ease-out),
-                box-shadow var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
                 color var(--duration-fast) var(--ease-out),
                 transform 120ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .hero-search-bar:hover {
-      border-color: var(--color-accent);
+      border-color: var(--color-border-hover);
+      background-color: var(--color-bg-surface);
       color: var(--color-text-strong);
-    }
-  }
-
-  /* ─── Trilha: Por onde começar ─────────────────────── */
-  .path-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-m);
-  }
-
-  @media (max-width: 900px) {
-    .path-grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-s);
-    }
-  }
-
-  .path-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding: var(--space-m);
-    border-radius: var(--radius-l);
-    background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .path-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs);
-  }
-
-  .path-step {
-    font-weight: 700;
-    color: var(--color-accent);
-    background-color: var(--color-accent-muted);
-    padding: 0.18rem 0.55rem;
-    border-radius: var(--radius-full);
-  }
-
-  .path-level {
-    color: var(--color-fg-muted);
-  }
-
-  .path-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    flex: 1;
-  }
-
-  .path-title {
-    font-size: var(--step-1);
-    font-weight: 600;
-    color: var(--color-text-strong);
-    margin: 0;
-  }
-
-  .path-desc {
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .path-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    padding-block-start: var(--space-xs);
-    border-block-start: 1px solid var(--color-border-subtle);
-  }
-
-  .path-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.28rem;
-    padding: 0.32rem 0.65rem;
-    border-radius: var(--radius-s);
-    background-color: var(--color-bg-inset);
-    color: var(--color-text-strong);
-    text-decoration: none;
-    transition: background-color var(--duration-fast) var(--ease-out),
-                color var(--duration-fast) var(--ease-out),
-                transform 120ms var(--ease-out);
-  }
-
-  .path-link:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .path-link:hover {
-      background-color: var(--color-accent-muted);
-      color: var(--color-accent);
-      text-decoration: none;
     }
   }
 
   .hero-search-left {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
     min-inline-size: 0;
   }
 
@@ -738,43 +791,15 @@ const quickLinks = [
 
   .hero-search-kbd {
     font-size: 0.78em;
-    padding: 0.18em 0.5em;
-    border-radius: var(--radius-s);
+    padding: 0.16em 0.45em;
+    border-radius: 4px;
     background-color: var(--color-bg-inset);
     border: 1px solid var(--color-border);
     color: var(--color-fg-muted);
     flex-shrink: 0;
   }
 
-  /* Quick Links */
-  .quick-links {
-    align-items: center;
-    padding-block-start: 0.25rem;
-  }
-
-  .quick-link-pill {
-    padding: 0.28rem 0.7rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-bg-inset);
-    color: var(--color-fg-muted);
-    text-decoration: none;
-    font-weight: 500;
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .quick-link-pill:hover {
-      background-color: var(--color-accent-muted);
-      color: var(--color-accent);
-      text-decoration: none;
-    }
-  }
-
-  /* ─── Seções Principais ────────────────────────────── */
-  .home-sections {
-    padding-inline: var(--space-s);
-  }
-
+  /* ─── Section Headers ──────────────────────────────── */
   .section-header {
     display: flex;
     flex-wrap: wrap;
@@ -787,6 +812,10 @@ const quickLinks = [
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 
   .section-title {
@@ -794,6 +823,7 @@ const quickLinks = [
     font-weight: 700;
     letter-spacing: -0.02em;
     margin: 0;
+    color: var(--color-text-strong);
   }
 
   .section-subtitle {
@@ -815,10 +845,10 @@ const quickLinks = [
     }
   }
 
-  /* ─── Continuar Estudando (Recentes) ───────────────── */
+  /* ─── Recents & Bookmarks ──────────────────────────── */
   .recent-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: var(--space-s);
   }
 
@@ -826,24 +856,24 @@ const quickLinks = [
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    padding: var(--space-s) var(--space-m);
+    padding: var(--space-s);
     border-radius: var(--radius-m);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--duration-fast) ease,
-                background-color var(--duration-fast) ease,
-                box-shadow var(--duration-fast) ease;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     :global(.recent-card:hover) {
       border-color: var(--color-border-hover);
-      background-color: var(--color-surface-hover);
-      box-shadow: var(--shadow-md);
+      background-color: var(--color-bg-surface);
       text-decoration: none;
+    }
+    :global(.recent-card:hover .recent-title) {
+      color: var(--color-accent);
     }
   }
 
@@ -861,8 +891,8 @@ const quickLinks = [
   :global(.recent-mastered-pill) {
     padding: 0.1em 0.5em;
     border-radius: var(--radius-full);
-    color: var(--color-success);
-    background-color: var(--color-success-muted);
+    color: var(--color-accent);
+    background-color: var(--color-accent-muted);
     font-weight: 600;
   }
 
@@ -871,34 +901,29 @@ const quickLinks = [
     font-weight: 600;
     color: var(--color-text-strong);
     line-height: 1.3;
-    transition: color var(--duration-fast) ease;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    :global(.recent-card:hover .recent-title) {
-      color: var(--color-accent);
-    }
-  }
-
-  /* ─── Bookmarks ────────────────────────────────────── */
   :global(.bookmark-chip) {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     padding: 0.38rem 0.8rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
     color: var(--color-fg);
     text-decoration: none;
     font-size: var(--step--1);
-    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     :global(.bookmark-chip:hover) {
       border-color: var(--color-accent);
+      background-color: var(--color-bg-surface);
       color: var(--color-accent);
       text-decoration: none;
     }
@@ -912,35 +937,41 @@ const quickLinks = [
     flex-shrink: 0;
   }
 
-  /* ─── Cards dos 9 Pilares (Mintlify Soft Cards) ────── */
+  /* ─── 2-Column Hairline Pillar Cards ────────────────── */
   .pillars-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-    gap: var(--space-m);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
   }
 
   .pillar-card {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: var(--space-s);
-    padding: var(--space-m);
+    padding: 1.25rem;
+    min-block-size: 148px;
     border-radius: var(--radius-l);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--duration-normal) var(--ease-out),
-                box-shadow var(--duration-normal) var(--ease-out),
-                background-color var(--duration-normal) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .pillar-card:hover {
       border-color: var(--color-border-hover);
-      background-color: var(--color-surface-hover);
-      box-shadow: var(--shadow-md);
+      background-color: var(--color-bg-surface);
       text-decoration: none;
+    }
+    .pillar-card:hover .pillar-title {
+      color: var(--color-accent);
+    }
+    .pillar-card:hover .pillar-arrow {
+      opacity: 1;
+      transform: translateX(2px);
     }
   }
 
@@ -951,71 +982,111 @@ const quickLinks = [
     gap: var(--space-xs);
   }
 
-  .pillar-icon-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border-radius: 10px;
-    background-color: var(--color-accent-muted);
+  :global(.pillar-icon) {
     color: var(--color-accent);
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .pillar-card:hover .pillar-icon-badge {
-      background-color: var(--color-accent);
-      color: var(--color-on-accent);
-    }
-  }
-
-  .pillar-badge {
-    padding: 0.2em 0.6em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-bg-inset);
+  .pillar-meta {
     color: var(--color-fg-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .pillar-content {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .pillar-title {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: var(--step-1);
+    font-size: var(--step-0);
     font-weight: 600;
     color: var(--color-text-strong);
     margin: 0;
-    transition: color var(--duration-fast) ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pillar-card:hover .pillar-title {
-      color: var(--color-accent);
-    }
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   .pillar-arrow {
     opacity: 0;
     transform: translateX(-4px);
-    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pillar-card:hover .pillar-arrow {
-      opacity: 1;
-      transform: translateX(2px);
-    }
+    transition: opacity var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
   }
 
   .pillar-desc {
     margin: 0;
-    line-height: 1.55;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .pillar-progress-track {
+    block-size: 2px;
+    inline-size: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-inset);
+    overflow: hidden;
+  }
+
+  .pillar-progress-bar {
+    block-size: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent);
+  }
+
+  /* ─── FAQ Accordions (<details>) ───────────────────── */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .faq-item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: transparent;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .faq-item[open] {
+    border-color: var(--color-border-hover);
+    background-color: var(--color-bg-surface);
+  }
+
+  .faq-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.95rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--color-text-strong);
+    user-select: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :global(.faq-chevron) {
+    color: var(--color-fg-muted);
+    transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] :global(.faq-chevron) {
+    transform: rotate(180deg);
+    color: var(--color-accent);
+  }
+
+  .faq-body {
+    padding: 0 1.15rem 1rem;
+    line-height: 1.6;
   }
 
   /* ─── Lista das 13 Primitivas ──────────────────────── */
@@ -1023,22 +1094,21 @@ const quickLinks = [
     display: flex;
     flex-direction: column;
     border-radius: var(--radius-l);
-    background-color: var(--color-bg-surface);
+    background-color: transparent;
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
     overflow: hidden;
   }
 
   .primitive-row {
     display: grid;
-    grid-template-columns: 2.75rem 11.5rem 1fr auto;
+    grid-template-columns: 2.75rem 10.5rem 1fr auto;
     align-items: center;
     gap: var(--space-s);
-    padding: 0.95rem var(--space-m);
+    padding: 0.9rem var(--space-m);
     border-block-end: 1px solid var(--color-border-subtle);
     text-decoration: none;
     color: inherit;
-    transition: background-color var(--duration-fast) ease;
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .primitive-row:last-child {
@@ -1047,8 +1117,15 @@ const quickLinks = [
 
   @media (hover: hover) and (pointer: fine) {
     .primitive-row:hover {
-      background-color: var(--color-surface-hover);
+      background-color: var(--color-bg-surface);
       text-decoration: none;
+    }
+    .primitive-row:hover .primitive-name,
+    .primitive-row:hover .primitive-arrow {
+      color: var(--color-accent);
+    }
+    .primitive-row:hover .primitive-arrow {
+      transform: translateX(3px);
     }
   }
 
@@ -1056,7 +1133,7 @@ const quickLinks = [
     font-size: var(--step-0);
     font-weight: 600;
     color: var(--color-text-strong);
-    transition: color var(--duration-fast) ease;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   .primitive-desc {
@@ -1083,18 +1160,8 @@ const quickLinks = [
 
   .primitive-arrow {
     color: var(--color-fg-muted);
-    transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .primitive-row:hover .primitive-name,
-    .primitive-row:hover .primitive-arrow {
-      color: var(--color-accent);
-    }
-
-    .primitive-row:hover .primitive-arrow {
-      transform: translateX(3px);
-    }
+    transition: transform var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
 
   /* ─── Responsividade ───────────────────────────────── */
@@ -1104,7 +1171,6 @@ const quickLinks = [
       gap: var(--space-xs);
       padding: 0.85rem var(--space-s);
     }
-
     .primitive-desc {
       display: none;
     }
@@ -1114,12 +1180,9 @@ const quickLinks = [
     .hero-search-kbd {
       display: none;
     }
-
     .pillars-grid {
       grid-template-columns: 1fr;
-      gap: var(--space-s);
     }
-
     .pillar-arrow {
       opacity: 0.6;
       transform: none;
@@ -1130,7 +1193,6 @@ const quickLinks = [
     .primitive-row {
       grid-template-columns: 1fr auto;
     }
-
     .primitive-order {
       display: none;
     }

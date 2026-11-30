@@ -7,16 +7,17 @@ Antes de criar ou alterar qualquer componente visual, consulte este arquivo e `d
 
 ## Surfaces & Depth
 
-- **Identidade:** Editorial Técnico / Design Engineering — superfícies neutras puras (`#ffffff` / `#fafafa` no claro; `#0c0c0f` / `#121216` no escuro) e bordas hairline translúcidas: `rgb(9 9 11 / 0.08)` no claro e `rgb(255 255 255 / 0.09)` no escuro. Sem glows radiais decorativos no Hero.
-- **Raio de borda:** `6px` (chips, botões pequenos), `12px` (cards, inputs), `16px` (modais, painéis).
-- **Sombras:** ambientes e discretas (`--shadow-sm`, `--shadow-md`, `--shadow-lg`). Evite sombras pesadas ou glows saturados em cards.
-- **Contenção de scroll:** toda região rolável interna (`.desktop-sidebar-sticky`, `.toc-sticky`, `.mobile-collection-content`, `.mobile-drawer`, `#pagefind-container`) usa `overscroll-behavior: contain` para não arrastar o scroll da página atrás.
+- **Identidade:** Docs-First Ergônomico — superfícies foscas sem cansar a vista (`#fcfcfb` / `#ffffff` no claro; `#0c0c0e` / `#121216` no escuro — evitando branco `#fff` e preto `#000` puros) e bordas hairline translúcidas: `rgb(24 24 27 / 0.09)` no claro e `rgb(255 255 255 / 0.08)` no escuro. Cards usam fundo transparente sobre o canvas com definição pela borda de `1px`.
+- **Raio de borda:** `6px` (chips, botões pequenos, links da sidebar), `12px` (cards, inputs, FAQ), `16px` (painéis largos, modais).
+- **Header em 2 faixas:** topo com emblema quadrado `CSS`, busca centralizada (`⌘K`) e ícones de tema/GitHub; segunda faixa com abas horizontais de underline sem dropdowns.
+- **Sombras:** ambientes e discretas (`--shadow-sm`, `--shadow-md`, `--shadow-lg`), evitando glows ou sombras pesadas em cards.
+- **Contenção de scroll:** toda região rolável interna (`.home-sidebar`, `.desktop-sidebar-sticky`, `.toc-sticky`, `.mobile-collection-content`, `.mobile-drawer`, `#pagefind-container`) usa `overscroll-behavior: contain` para não arrastar o scroll da página atrás.
 
 ## Color & Theme
 
 - **Paridade Light/Dark nativa:** tokens em `src/styles/tokens.css` usando `light-dark()`.
-- **Acento único:** Azul Cobalto Técnico (`#2563EB` no claro / `#60A5FA` no escuro) para foco, links ativos, scroll-spy e controles interativos.
-- **Chrome do navegador:** `<meta name="theme-color">` com pares separados para `(prefers-color-scheme: light)` (`#ffffff`) e `(prefers-color-scheme: dark)` (`#0c0c0f`).
+- **Acento único (CSS oficial):** `rebeccapurple` (`#663399` no claro / `#a78bfa` no escuro para alto contraste) em emblema, grupos da sidebar, underline da aba ativa, foco e scroll-spy.
+- **Chrome do navegador:** `<meta name="theme-color">` com pares separados para `(prefers-color-scheme: light)` (`#fcfcfb`) e `(prefers-color-scheme: dark)` (`#0c0c0e`).
 
 ## Typography & Iconography
 
