@@ -60,7 +60,8 @@
 - [x] **Playgrounds Responsivos (`Playground.astro`):** slider de espaçamento, presets de largura (`320px`, `640px`, `100%`), redimensionamento horizontal (`resize: horizontal`) e leitura ao vivo em `px` via `ResizeObserver`.
 - [x] **Responsividade & UX Mobile:** zero overflow horizontal (375px–1440px), `PropsTable` sem quebra de palavras no desktop e em cards no mobile, `Checklist` em grid `auto 1fr`, `ThemeToggle` 1-clique (Claro ↔ Escuro) e `LayoutInspector` reposicionado no canto inferior direito (`safe-area-inset-bottom`).
 - [x] **Redesign Docs-First Ergônomico (`rebeccapurple` + Header 2 Faixas + Sidebar na Home):** superfícies ergonômicas sem fadiga visual (`#0c0c0e` / `#ececef` no escuro e `#fcfcfb` / `#18181b` no claro), acento oficial do CSS `rebeccapurple` (`#663399` / `#a78bfa`), Header em 2 faixas eliminando dropdowns, emblema `CSS` + controles icon-only no topo, Home com sidebar persistente e cards hairline em 2 colunas com progresso local, `<HeroLabDemo />`, FAQ em `<details>` e ajustes de sticky/scroll-margin em `DocLayout.astro`.
-- [x] **Validação:** `astro check` (`0 errors, 0 warnings, 0 hints`) e `astro build` (99 páginas / 88 indexadas).
+- [x] **Integração da Trilha Web (`HTML | CSS | JS`), `/projetos` e `/faq`:** seletor compacto `[HTML | CSS | JS]` na Faixa 1 do `Header.astro`, abas diretas `/projetos` e `/faq` na Faixa 2 e drawer mobile, página `/faq` (*Por que dominar CSS na era da IA?*) com accordions `<details>` acessíveis e animação `::details-content`, página `/projetos` com 5 desafios práticos sem frameworks pesados + card **Projeto Contínuo (Etapa 2 de 3 — Arquitetura Visual CSS)** integrado a `html.mouro.dev/projetos` e `js.mouro.dev/projetos`, ambos indexados pelo Pagefind (`data-pagefind-body`).
+- [x] **Validação:** `astro check` (`0 errors, 0 warnings, 0 hints`) e `astro build` (101 páginas / 90 indexadas).
 
 ---
 
@@ -97,6 +98,13 @@
   - Home (`src/pages/index.astro`) migrada para **Shell Docs-First** com sidebar fixa à esquerda, Hero editorial alinhado à esquerda, cards hairline em 2 colunas com progresso local (`css-lab-mastered`), `<HeroLabDemo />` compacto e seção FAQ em `<details>`.
   - Ajustados offsets sticky de `DocLayout.astro` (`7.5rem` / `scroll-margin-block-start: 8rem`) e estilo hairline em `src/styles/hubs.css`.
   - **Principais arquivos atualizados:** `src/styles/tokens.css`, `src/styles/hubs.css`, `src/layouts/BaseLayout.astro`, `src/layouts/DocLayout.astro`, `src/components/global/Header.astro`, `src/components/home/HeroLabDemo.astro`, `src/pages/index.astro`, `DESIGN.md`, `GEMINI.md`.
+
+- **Sessão 2026-12-01 (Integração da Trilha HTML/CSS/JS, `/projetos` e `/faq`):**
+  - Adicionado seletor segmentado `[HTML | CSS | JS]` na Faixa 1 do `Header.astro`, seção `Trilha Web` no drawer mobile e coluna `Trilha Web` no `Footer.astro`.
+  - Adicionadas abas diretas `Projetos` (`/projetos`) e `FAQ` (`/faq`) na Faixa 2 do `Header.astro`, drawer mobile e links na Home.
+  - Criada `src/pages/faq.astro` (*Por que dominar CSS na era da IA?*) seguindo `modern-web-guidance` (`accordion` em `<details>` com marcador à esquerda e `details::details-content`) e `human-writing`.
+  - Criada `src/pages/projetos.astro` com 5 desafios práticos de CSS moderno + **Projeto Contínuo (Etapa 2 de 3 — Arquitetura Visual CSS)** dando continuidade ao *Gerenciador de Leituras* (`html.mouro.dev/projetos` → `css.mouro.dev/projetos` → `js.mouro.dev/projetos`).
+  - **Principais arquivos criados/modificados:** `src/pages/faq.astro`, `src/pages/projetos.astro`, `src/components/global/{Header,Footer}.astro`, `src/pages/index.astro`, `GEMINI.md`.
 
 ---
 

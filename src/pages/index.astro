@@ -191,7 +191,8 @@ const faqItems = [
         <div class="home-sidebar-top">
           <a href="/" class="side-link side-link--home active" aria-current="page">Início</a>
           <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
-          <a href="#faq" class="side-link">Perguntas frequentes</a>
+          <a href="/projetos" class="side-link">Projetos práticos</a>
+          <a href="/faq" class="side-link">FAQ — CSS na era da IA</a>
         </div>
 
         {sidebarGroups.map((group) => (
@@ -331,9 +332,15 @@ const faqItems = [
 
       <!-- Perguntas Frequentes (Accordions Nativos <details>) -->
       <section class="faq-section stack" id="faq" style="--stack-space: var(--space-s);">
-        <div class="stack" style="--stack-space: 0.2rem;">
-          <span class="section-kicker font-mono text-xs text-accent">Dúvidas comuns</span>
-          <h2 class="section-title">Perguntas frequentes</h2>
+        <div class="section-header">
+          <div class="stack" style="--stack-space: 0.2rem;">
+            <span class="section-kicker font-mono text-xs text-accent">Dúvidas comuns</span>
+            <h2 class="section-title">Perguntas frequentes</h2>
+          </div>
+          <a href="/faq" class="section-all-link text-sm font-medium">
+            <span>Ver FAQ completo (CSS na era da IA)</span>
+            <UiIcon name="arrow-right" size={14} />
+          </a>
         </div>
 
         <div class="faq-list">

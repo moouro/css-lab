@@ -1,0 +1,372 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Center from '@/components/layout/Center.astro';
+import UiIcon from '@/components/ui/UiIcon.astro';
+
+interface FaqEntry {
+  q: string;
+  paragraphs: string[];
+  codeHint?: string;
+}
+
+interface FaqGroup {
+  id: string;
+  kicker: string;
+  title: string;
+  items: FaqEntry[];
+}
+
+const faqGroups: FaqGroup[] = [
+  {
+    id: 'faq-ia-quebra',
+    kicker: 'Diagnóstico',
+    title: 'Por que CSS gerado às cegas pela IA quebra em telas reais',
+    items: [
+      {
+        q: 'Por que a IA exagera em position: absolute, alturas fixas e z-index alto?',
+        paragraphs: [
+          'Modelos geram código para bater com a imagem estática de um único tamanho de tela. Quando não há modelo mental de fluxo normal, o caminho mais curto para "colocar um bloco no lugar" é fixar height: 420px, usar position: absolute e empilhar z-index: 999.',
+          'Em produção, basta o título passar de uma linha para duas, o usuário ampliar a fonte ou entrar uma tradução 30% maior para o texto vazar por baixo do card vizinho ou ser cortado por overflow: hidden.'
+        ],
+        codeHint: 'Prefira min-block-size em vez de height fixa e grid/flex para alinhamento sem position: absolute.',
+      },
+      {
+        q: 'Qual o problema dos breakpoints arbitrários (768px, 1024px) espalhados no CSS?',
+        paragraphs: [
+          'Prompts pedem "deixe responsivo" e a resposta padrão despeja media queries copiadas de frameworks antigos em dezenas de pontos do arquivo. Isso amarra o componente ao tamanho da janela do navegador, não ao espaço onde ele realmente está.',
+          'Se você move um card da área principal para uma barra lateral de 300px em tela grande, as media queries continuam lendo 1440px e o card quebra mesmo no desktop.'
+        ],
+        codeHint: 'Use repeat(auto-fit, minmax(min(100%, 260px), 1fr)), flex-wrap ou @container para o layout responder ao espaço disponível.',
+      },
+      {
+        q: 'Por que o layout "passa no print", mas falha em zoom, modo escuro e toque?',
+        paragraphs: [
+          'Código gerado sem revisão costuma ignorar zoom de 200%, contraste em tema claro/escuro e precisão de dedo em celulares. Unidades px travadas em fontes impedem preferência do navegador; cores soltas quebram ao alternar tema; efeitos ligados só a :hover ficam presos após um toque no iOS e Android.'
+        ],
+        codeHint: 'Valide sempre com clamp() em tipografia, tokens com light-dark() e @media (hover: hover) and (pointer: fine) para hovers.',
+      },
+    ],
+  },
+  {
+    id: 'faq-snippets-plataforma',
+    kicker: 'Modelo mental',
+    title: 'A diferença entre copiar snippets e dominar a plataforma',
+    items: [
+      {
+        q: 'Qual a vantagem de entender Cascata, Especificidade e @layer em vez de colar blocos?',
+        paragraphs: [
+          'Quem apenas cola snippets fica refém de !important toda vez que duas regras disputam o mesmo elemento. Com o tempo, o CSS vira um campo minado onde mexer em um botão quebra um modal em outra rota.',
+          'Quando você entende origem, ordem da cascata e @layer (reset, tokens, components, utilities), você controla quem vence antes mesmo de escrever o seletor — e corrige conflitos em duas linhas.'
+        ],
+      },
+      {
+        q: 'Como saber na hora quando usar Flexbox, Grid, Subgrid ou Every Layout?',
+        paragraphs: [
+          'Não existe uma propriedade que resolva tudo. Flexbox organiza itens em um eixo quando o tamanho depende do conteúdo (menus, barras de ação, clusters de tags). Grid governa linhas e colunas ao mesmo tempo, e subgrid alinha títulos e rodapés entre cards irmãos mesmo com textos de tamanhos diferentes.',
+          'Já as primitivas do Every Layout (Stack, Sidebar, Switcher, Cluster) dão nomes reutilizáveis para relações de espaço. Quando você conhece esses papéis, consegue revisar ou corrigir código de IA em segundos — porque sabe o que pedir e o que recusar.'
+        ],
+      },
+      {
+        q: 'Por que saber ler CSS economiza tempo ao trabalhar com ferramentas de IA?',
+        paragraphs: [
+          'Não é raro um modelo gerar 110 linhas com wrapper divs e media queries para algo que 6 linhas de CSS moderno resolvem (como display: grid com place-items: center, :has() ou <dialog> nativo). Quem conhece a plataforma corta excesso no review e evita carregar dívida técnica para a próxima sprint.'
+        ],
+      },
+    ],
+  },
+  {
+    id: 'faq-devtools',
+    kicker: 'Depuração prática',
+    title: 'Como depurar layout e encontrar quebras no DevTools',
+    items: [
+      {
+        q: 'Como usar os overlays de Grid, Flexbox e Container no navegador?',
+        paragraphs: [
+          'No Chrome, Edge ou Firefox DevTools, clique no selo grid, flex ou container ao lado do elemento na árvore HTML (ou abra a aba Layout). O navegador desenha diretamente na tela linhas numeradas, trilhas flexíveis, áreas nomeadas, gaps e limites do @container.',
+          'Em segundos você enxerga se um espaçamento veio de gap, margin ou padding escondido — sem precisar colocar background: red nos elementos.'
+        ],
+      },
+      {
+        q: 'Como achar rápido a origem de scroll horizontal e colunas comprimidas?',
+        paragraphs: [
+          'Overflow horizontal em Grid e Flexbox quase sempre nasce de um filho com min-width: auto segurando uma palavra longa, tabela ou bloco <pre>. No painel Styles/Computed do DevTools, cheque o Box Model do elemento que passa da largura da viewport.',
+          'Aplicar min-inline-size: 0 no item flex/grid (ou minmax(0, 1fr) na trilha do Grid) resolve a maioria dessas quebras sem esconder conteúdo com overflow-x: hidden.'
+        ],
+      },
+      {
+        q: 'Qual checklist mínimo rodar antes de aceitar um layout gerado por IA?',
+        paragraphs: [
+          '1) Reduza a janela para 375px e role até o fim procurando scroll lateral. 2) Substitua um título curto por uma frase de 3 linhas no DevTools para testar estresse de texto. 3) Navegue só com Tab verificando foco visível e ordem lógica. 4) Alterne tema claro/escuro e reduza movimento (prefers-reduced-motion).'
+        ],
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="FAQ — Por que dominar CSS moderno na era da IA?"
+  description="Entenda por que CSS gerado às cegas por IA quebra em telas reais, a diferença entre colar snippets e dominar cascata/layout intrínseco, e como depurar no DevTools."
+>
+  <div class="hub-container">
+    <Center max="1100px">
+      <article
+        class="faq-page stack"
+        style="--stack-space: var(--space-xl);"
+        data-pagefind-body
+        data-pagefind-filter="seção:FAQ"
+      >
+        <header class="hub-header stack" style="--stack-space: var(--space-xs);">
+          <div class="cluster" style="--cluster-space: var(--space-xs); align-items: center;" data-pagefind-ignore>
+            <span class="hub-badge font-mono text-xs">FAQ · Fundamentos</span>
+            <span class="text-xs text-muted">CSS moderno na prática</span>
+          </div>
+          <h1 class="hub-title">Por que dominar CSS na era da IA?</h1>
+          <p class="hub-desc text-lg text-muted">
+            Ferramentas de IA geram interfaces rápido, mas não validam fluxo real, estresse de conteúdo nem acessibilidade no navegador. Veja onde o CSS automático costuma quebrar e o que muda quando você entende a plataforma.
+          </p>
+        </header>
+
+        <div class="axiom-banner">
+          <span class="text-xs font-semibold tracking-caps text-accent">Regra prática</span>
+          <blockquote class="axiom-quote">
+            "IA acelera rascunho. Quem garante que o layout não quebra em 375px, texto longo e tema escuro é quem entende cascata, fluxo e depuração no DevTools."
+          </blockquote>
+        </div>
+
+        <div class="faq-sections stack" style="--stack-space: var(--space-l);">
+          {faqGroups.map((group) => (
+            <section class="faq-group stack" aria-labelledby={group.id} style="--stack-space: var(--space-s);">
+              <div class="stack" style="--stack-space: 0.2rem;">
+                <span class="faq-group-kicker font-mono text-xs text-accent">{group.kicker}</span>
+                <h2 id={group.id} class="faq-group-title">{group.title}</h2>
+              </div>
+
+              <div class="faq-accordion">
+                {group.items.map((item) => (
+                  <details class="faq-details">
+                    <summary class="faq-summary">
+                      <UiIcon name="chevron-down" size={16} class="faq-marker" />
+                      <span class="faq-question">{item.q}</span>
+                    </summary>
+                    <div class="faq-content">
+                      {item.paragraphs.map((p) => (
+                        <p class="faq-paragraph text-sm text-muted">{p}</p>
+                      ))}
+                      {item.codeHint && (
+                        <p class="faq-hint font-mono text-xs">{item.codeHint}</p>
+                      )}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <footer class="faq-next-card" data-pagefind-ignore>
+          <div class="stack" style="--stack-space: 0.25rem;">
+            <span class="font-mono text-xs text-accent">Próximo passo</span>
+            <strong class="faq-next-title">Coloque esses conceitos à prova sem frameworks pesados</strong>
+            <p class="text-sm text-muted" style="margin: 0;">
+              Aplique subgrid, @container, oklch() e :has() nos 5 desafios e no projeto contínuo da trilha.
+            </p>
+          </div>
+          <div class="cluster" style="--cluster-space: var(--space-xs);">
+            <a href="/projetos" class="faq-cta-primary">
+              <span>Ir para Projetos</span>
+              <UiIcon name="arrow-right" size={15} />
+            </a>
+            <a href="/flexbox-lab/fundamentals" class="faq-cta-secondary">
+              <span>Fundamentos do Flexbox</span>
+            </a>
+          </div>
+        </footer>
+      </article>
+    </Center>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq-group {
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  .faq-group-kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .faq-group-title {
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+
+  .faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .faq-details {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: transparent;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .faq-details[open] {
+    border-color: var(--color-border-hover);
+    background-color: var(--color-bg-surface);
+  }
+
+  .faq-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.95rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    user-select: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :global(.faq-marker) {
+    color: var(--color-fg-muted);
+    rotate: -90deg;
+    flex-shrink: 0;
+    transition: rotate var(--duration-normal) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .faq-details[open] > .faq-summary :global(.faq-marker) {
+    rotate: 0deg;
+    color: var(--color-accent);
+  }
+
+  .faq-content {
+    padding: 0 1.15rem 1.05rem 2.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  /* Modern Web Guidance: progressive slide up/down on details::details-content */
+  .faq-details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .faq-details:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-details::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 240ms;
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.faq-marker) {
+      transition: none;
+    }
+  }
+
+  .faq-paragraph {
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  .faq-hint {
+    margin: 0.25rem 0 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-strong);
+    line-height: 1.5;
+  }
+
+  .faq-next-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-surface);
+  }
+
+  .faq-next-title {
+    font-size: var(--step-0);
+    color: var(--color-text-strong);
+  }
+
+  .faq-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                transform 120ms var(--ease-out);
+  }
+
+  .faq-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border-strong);
+    background-color: transparent;
+    color: var(--color-text-strong);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
+                transform 120ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-cta-primary:hover {
+      background-color: var(--color-accent-hover);
+      color: var(--color-on-accent);
+      text-decoration: none;
+    }
+    .faq-cta-secondary:hover {
+      border-color: var(--color-border-hover);
+      background-color: var(--color-bg-inset);
+      text-decoration: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .faq-content {
+      padding-inline: 1rem;
+    }
+  }
+</style>

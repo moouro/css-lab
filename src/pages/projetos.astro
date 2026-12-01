@@ -1,0 +1,528 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Center from '@/components/layout/Center.astro';
+import UiIcon from '@/components/ui/UiIcon.astro';
+
+interface Challenge {
+  order: string;
+  title: string;
+  difficulty: string;
+  tags: string[];
+  goal: string;
+  requirements: string[];
+  acceptance: string[];
+  guideLabel: string;
+  guideHref: string;
+}
+
+const challenges: Challenge[] = [
+  {
+    order: '01',
+    title: 'Dashboard Bento com subgrid e auto-fill',
+    difficulty: 'Intermediário',
+    tags: ['grid', 'subgrid', 'auto-fill', 'minmax()'],
+    goal: 'Construir uma grade de métricas e gráficos onde cards de alturas diferentes mantêm títulos, valores e rodapés alinhados na mesma linha horizontal.',
+    requirements: [
+      'Grade pai com grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) e zero breakpoints manuais.',
+      'Cards ocupando 3 faixas verticais via grid-row: span 3 e grid-template-rows: subgrid.',
+      'Ao menos um card destaque usando grid-column: span 2 em telas largas sem estourar o grid em telas de 375px.',
+    ],
+    acceptance: [
+      'Todos os títulos e rodapés ficam alinhados entre cards da mesma fileira mesmo quando uma descrição cresce para 3 linhas.',
+      'Nenhuma barra de rolagem horizontal aparece entre 375px e 1440px.',
+    ],
+    guideLabel: 'Estudar Subgrid no Grid Lab',
+    guideHref: '/grid-lab/subgrid',
+  },
+  {
+    order: '02',
+    title: 'Card modular com Container Queries (@container)',
+    difficulty: 'Intermediário',
+    tags: ['@container', 'inline-size', 'cqi', 'container-name'],
+    goal: 'Criar um único componente de card que muda de vertical (imagem no topo) para horizontal (imagem ao lado) conforme a largura do pai onde for inserido.',
+    requirements: [
+      'Wrapper pai com container-type: inline-size e container-name explícito.',
+      'Transição automática para layout horizontal quando @container (min-width: 460px).',
+      'Tipografia e espaçamento interno proporcionais usando unidades cqi dentro do card.',
+    ],
+    acceptance: [
+      'O mesmo HTML renderiza em coluna única numa barra lateral estreita (280px) e em formato horizontal na área principal (> 500px), na mesma página e sem nenhuma @media query.',
+    ],
+    guideLabel: 'Estudar Container Queries',
+    guideHref: '/container-query-lab/size-queries',
+  },
+  {
+    order: '03',
+    title: 'Sistema de tokens em oklch() com light-dark()',
+    difficulty: 'Avançado',
+    tags: ['oklch()', 'light-dark()', 'color-scheme', '@layer'],
+    goal: 'Estruturar uma paleta acessível de superfícies, texto e acento usando CSS nativo sem duplicar arquivos de tema nem depender de JavaScript para o contraste inicial.',
+    requirements: [
+      'Declarar color-scheme: light dark no :root dentro de uma camada @layer tokens.',
+      'Definir cores base em oklch() e tokens semânticos (--bg, --surface, --ink, --accent) usando light-dark(claro, escuro).',
+      'Suportar alternância manual via <meta name="color-scheme"> mantendo preferência do sistema como padrão.',
+    ],
+    acceptance: [
+      'Contraste mínimo WCAG AA (4.5:1 para texto corrido e 3:1 para bordas/ícones ativos) nos dois temas.',
+      'Zero classes duplicadas como .dark .card espalhadas pelo CSS.',
+    ],
+    guideLabel: 'Estudar color-scheme e tokens',
+    guideHref: '/css-moderno/color-scheme',
+  },
+  {
+    order: '04',
+    title: 'Formulário resiliente com :has() e :user-invalid',
+    difficulty: 'Intermediário',
+    tags: [':has()', ':user-invalid', 'accent-color', 'HTML nativo'],
+    goal: 'Estilizar estados de erro, foco e campos obrigatórios reagindo no elemento pai apenas depois da interação real do usuário, sem uma linha de JavaScript.',
+    requirements: [
+      'Usar :user-invalid e :user-valid em vez de :invalid (para não marcar erro antes da pessoa digitar).',
+      'Destacar o rótulo e a borda do grupo inteiro com .field:has(:focus-visible) e .field:has(:user-invalid).',
+      'Garantir tamanho mínimo de toque (44px) em inputs e botões dentro de @media (pointer: coarse).',
+    ],
+    acceptance: [
+      'Ao carregar a página, nenhum campo aparece vermelho. Após sair de um campo obrigatório vazio ou com formato inválido, o grupo pai exibe estado de erro legível sem esconder o texto.',
+    ],
+    guideLabel: 'Estudar Seletor :has()',
+    guideHref: '/css-moderno/has-selector',
+  },
+  {
+    order: '05',
+    title: 'Layout editorial com primitivas do Every Layout',
+    difficulty: 'Avançado',
+    tags: ['Stack', 'Center', 'Sidebar', 'Cluster', 'clamp()'],
+    goal: 'Montar uma página completa de artigo técnico com cabeçalho, índice lateral e texto longo usando apenas composição de primitivas intrínsecas e escalas fluidas.',
+    requirements: [
+      'Ritmo vertical exclusivo via Stack (* + * { margin-block-start }) sem margens soltas em cada componente.',
+      'Leitura limitada a max-inline-size: 65ch com Center e menu de tags usando Cluster.',
+      'Barra lateral com Sidebar que empilha automaticamente abaixo do limite mínimo de conteúdo definido em porcentagem.',
+    ],
+    acceptance: [
+      'A página inteira funciona de 320px a 1600px sem nenhuma @media query de largura de tela.',
+      'Tipografia fluida via clamp() acompanha a largura sem quebrar títulos longos.',
+    ],
+    guideLabel: 'Explorar Every Layout',
+    guideHref: '/every-layout',
+  },
+];
+
+const continuousStageRequirements = [
+  'Defina os tokens visuais da estante com color-scheme: light dark, oklch() e light-dark() sobre a base HTML semântica da Etapa 1.',
+  'Organize os livros e artigos em grade fluida com repeat(auto-fit, minmax(min(100%, 260px), 1fr)) e subgrid para alinhar título, autor e progresso.',
+  'Use @container nos cards de leitura para alternar entre lista compacta (espaço estreito) e card completo (espaço largo).',
+  'Estilize os estados do formulário de cadastro com :has() e :user-invalid, e dê acabamento ao modal <dialog> e <details> usando HTML nativo sem classes utilitárias extras.',
+];
+
+const continuousStageAcceptance = [
+  'Nenhuma alteração estrutural que remova a semântica (<main>, <article>, <dialog>, <label>) criada no HTML Lab.',
+  'Zero overflow horizontal no celular (375px) e contraste legível nos modos claro e escuro.',
+  'Botões, campos e links com foco visível (:focus-visible) e área clicável adequada para toque.',
+];
+---
+
+<BaseLayout
+  title="Projetos — Prática de CSS & Layout Intrínseco"
+  description="5 desafios práticos de CSS moderno sem frameworks pesados e a Etapa 2 de 3 do Projeto Contínuo (Gerenciador de Leituras)."
+>
+  <div class="hub-container">
+    <Center max="1100px">
+      <article
+        class="projects-page stack"
+        style="--stack-space: var(--space-xl);"
+        data-pagefind-body
+        data-pagefind-filter="seção:Projetos"
+      >
+        <header class="hub-header stack" style="--stack-space: var(--space-xs);">
+          <div class="cluster" style="--cluster-space: var(--space-xs); align-items: center;" data-pagefind-ignore>
+            <span class="hub-badge font-mono text-xs">Prática · CSS Puro</span>
+            <span class="text-xs text-muted">Sem frameworks pesados</span>
+          </div>
+          <h1 class="hub-title">Projetos de CSS &amp; Layout Intrínseco</h1>
+          <p class="hub-desc text-lg text-muted">
+            Cinco desafios práticos e a continuação do projeto da trilha Web. Tudo resolvido com HTML semântico e CSS nativo para consolidar fluxo, cascata e layout responsivo real.
+          </p>
+        </header>
+
+        <!-- Projeto Contínuo (Etapa 2 de 3) -->
+        <section class="continuous-card stack" aria-labelledby="continuous-title" style="--stack-space: var(--space-m);">
+          <div class="continuous-header">
+            <div class="stack" style="--stack-space: 0.35rem;">
+              <span class="continuous-kicker font-mono text-xs">Projeto Contínuo · Etapa 2 de 3 — Arquitetura Visual CSS</span>
+              <h2 id="continuous-title" class="continuous-title">Gerenciador de Leituras (Estilização &amp; Layout)</h2>
+              <p class="text-sm text-muted" style="margin: 0; max-inline-size: 70ch; line-height: 1.6;">
+                Na Etapa 1 (<a href="https://html.mouro.dev/projetos" class="inline-link">HTML Lab</a>) você montou a estrutura semântica do <strong>Gerenciador de Leituras</strong>. Agora é hora de construir a arquitetura visual em CSS puro antes de adicionar persistência e filtros na Etapa 3 (<a href="https://js.mouro.dev/projetos" class="inline-link">JS Lab</a>).
+              </p>
+            </div>
+          </div>
+
+          <!-- 3-Step Track Progress Indicator -->
+          <ol class="track-steps" aria-label="Etapas do Projeto Contínuo" data-pagefind-ignore>
+            <li class="track-step">
+              <a href="https://html.mouro.dev/projetos" class="track-step-link">
+                <span class="track-step-num font-mono">01</span>
+                <span class="track-step-name">HTML Semântico</span>
+                <span class="track-step-tag font-mono">html.mouro.dev ↗</span>
+              </a>
+            </li>
+            <li class="track-step track-step--current" aria-current="step">
+              <div class="track-step-box">
+                <span class="track-step-num font-mono">02</span>
+                <span class="track-step-name">Arquitetura Visual CSS</span>
+                <span class="track-step-tag font-mono">Você está aqui</span>
+              </div>
+            </li>
+            <li class="track-step">
+              <a href="https://js.mouro.dev/projetos" class="track-step-link">
+                <span class="track-step-num font-mono">03</span>
+                <span class="track-step-name">Interatividade JS</span>
+                <span class="track-step-tag font-mono">js.mouro.dev ↗</span>
+              </a>
+            </li>
+          </ol>
+
+          <div class="continuous-columns">
+            <div class="stack" style="--stack-space: 0.45rem;">
+              <h3 class="detail-heading font-mono text-xs">O que implementar nesta etapa</h3>
+              <ul class="detail-list text-sm text-muted">
+                {continuousStageRequirements.map((req) => (
+                  <li>{req}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="stack" style="--stack-space: 0.45rem;">
+              <h3 class="detail-heading font-mono text-xs">Critérios de aceite</h3>
+              <ul class="detail-list text-sm text-muted">
+                {continuousStageAcceptance.map((acc) => (
+                  <li>{acc}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="continuous-actions" data-pagefind-ignore>
+            <a href="https://html.mouro.dev/projetos" class="btn-secondary">
+              <span>← Rever Etapa 1 (HTML)</span>
+            </a>
+            <a href="https://js.mouro.dev/projetos" class="btn-primary">
+              <span>Avançar para Etapa 3 (JS)</span>
+              <UiIcon name="arrow-right" size={15} />
+            </a>
+          </div>
+        </section>
+
+        <!-- 5 Desafios Práticos -->
+        <section class="stack" aria-labelledby="challenges-heading" style="--stack-space: var(--space-m);">
+          <div class="stack" style="--stack-space: 0.2rem;">
+            <span class="font-mono text-xs text-accent" style="text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;">Desafios práticos</span>
+            <h2 id="challenges-heading" class="section-heading">5 exercícios sem frameworks pesados</h2>
+          </div>
+
+          <div class="challenges-list stack" style="--stack-space: var(--space-m);">
+            {challenges.map((item) => (
+              <article class="challenge-card stack" style="--stack-space: var(--space-s);">
+                <header class="challenge-header">
+                  <div class="cluster" style="--cluster-space: var(--space-xs); align-items: center;">
+                    <span class="challenge-order font-mono text-xs">{item.order}</span>
+                    <h3 class="challenge-title">{item.title}</h3>
+                  </div>
+                  <div class="cluster" style="--cluster-space: 0.35rem; align-items: center;">
+                    <span class="badge-difficulty font-mono text-xs">{item.difficulty}</span>
+                    {item.tags.map((tag) => (
+                      <span class="challenge-tag font-mono text-xs">{tag}</span>
+                    ))}
+                  </div>
+                </header>
+
+                <p class="challenge-goal text-sm text-muted">{item.goal}</p>
+
+                <div class="continuous-columns">
+                  <div class="stack" style="--stack-space: 0.4rem;">
+                    <h4 class="detail-heading font-mono text-xs">Requisitos técnicos</h4>
+                    <ul class="detail-list text-sm text-muted">
+                      {item.requirements.map((req) => (
+                        <li>{req}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="stack" style="--stack-space: 0.4rem;">
+                    <h4 class="detail-heading font-mono text-xs">Critérios de aceite</h4>
+                    <ul class="detail-list text-sm text-muted">
+                      {item.acceptance.map((acc) => (
+                        <li>{acc}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <footer class="challenge-footer" data-pagefind-ignore>
+                  <a href={item.guideHref} class="challenge-guide-link text-xs font-medium">
+                    <span>{item.guideLabel}</span>
+                    <UiIcon name="arrow-right" size={13} />
+                  </a>
+                </footer>
+              </article>
+            ))}
+          </div>
+        </section>
+      </article>
+    </Center>
+  </div>
+</BaseLayout>
+
+<style>
+  .continuous-card {
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-strong);
+    border-inline-start: 3px solid var(--color-accent);
+  }
+
+  .continuous-kicker {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+
+  .continuous-title {
+    font-size: var(--step-2);
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+
+  .inline-link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* 3-Step Continuous Project Progress */
+  .track-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .track-step-link,
+  .track-step-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    text-decoration: none;
+    block-size: 100%;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .track-step--current .track-step-box {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .track-step-link:hover {
+      border-color: var(--color-border-hover);
+      background-color: var(--color-bg-hover);
+      text-decoration: none;
+    }
+  }
+
+  .track-step-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .track-step-name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .track-step-tag {
+    font-size: 11px;
+    color: var(--color-fg-muted);
+  }
+
+  .track-step--current .track-step-tag {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .continuous-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  .detail-heading {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-strong);
+  }
+
+  .detail-list {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    line-height: 1.55;
+  }
+
+  .continuous-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding-block-start: var(--space-s);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                transform 120ms var(--ease-out);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border-strong);
+    background-color: transparent;
+    color: var(--color-text-strong);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
+                transform 120ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+      color: var(--color-on-accent);
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      border-color: var(--color-border-hover);
+      background-color: var(--color-bg-inset);
+      text-decoration: none;
+    }
+  }
+
+  /* Challenges */
+  .section-heading {
+    font-size: var(--step-2);
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+
+  .challenge-card {
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--color-border);
+    background-color: transparent;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .challenge-card:hover {
+      border-color: var(--color-border-hover);
+      background-color: var(--color-bg-surface);
+    }
+  }
+
+  .challenge-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .challenge-order {
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-accent-muted);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .challenge-title {
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin: 0;
+  }
+
+  .challenge-tag {
+    padding: 0.16em 0.55em;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border);
+    color: var(--color-fg-muted);
+  }
+
+  .challenge-goal {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .challenge-footer {
+    padding-block-start: var(--space-xs);
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  .challenge-guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .challenge-guide-link:hover {
+      color: var(--color-accent-hover);
+      text-decoration: underline;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .track-steps,
+    .continuous-columns {
+      grid-template-columns: 1fr;
+    }
+    .continuous-card {
+      padding: var(--space-m);
+    }
+  }
+</style>
