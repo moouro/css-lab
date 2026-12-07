@@ -185,9 +185,21 @@ const faqItems = [
 
 <BaseLayout title="Documentação & Guia Prático de CSS Moderno">
   <div class="home-shell">
-    <!-- Left Persistent Docs Sidebar (Desktop > 1024px) -->
+    <!-- Left Persistent Docs Sidebar (Elevated Matte Surface, Desktop > 1024px) -->
     <aside class="home-sidebar" aria-label="Navegação da documentação">
       <div class="home-sidebar-inner">
+        <div class="home-sidebar-filter-wrap">
+          <UiIcon name="search" size={13} class="home-sidebar-filter-icon" />
+          <input
+            type="search"
+            id="home-sidebar-filter"
+            class="home-sidebar-filter-input"
+            placeholder="Filtrar tópicos..."
+            aria-label="Filtrar tópicos na barra lateral"
+            autocomplete="off"
+          />
+        </div>
+
         <div class="home-sidebar-top">
           <a href="/" class="side-link side-link--home active" aria-current="page">Início</a>
           <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
@@ -196,14 +208,14 @@ const faqItems = [
         </div>
 
         {sidebarGroups.map((group) => (
-          <div class="side-group">
+          <div class="side-group" data-home-side-group>
             <div class="side-group-title font-mono">
               <UiIcon name={group.icon} size={14} />
               <span>{group.title}</span>
             </div>
             <ul class="side-list">
               {group.links.map((link) => (
-                <li>
+                <li data-home-filter-item data-home-filter-text={`${group.title} ${link.label}`}>
                   <a href={link.href} class:list={['side-link', { 'side-link--highlight': link.active }]}>
                     {link.label}
                   </a>
@@ -212,6 +224,16 @@ const faqItems = [
             </ul>
           </div>
         ))}
+
+        <p id="home-sidebar-empty" class="home-sidebar-empty text-xs text-muted" hidden>
+          Nenhum tópico encontrado.
+        </p>
+
+        <div class="home-sidebar-footer">
+          <button type="button" class="home-sidebar-shortcut font-mono" data-open-search>
+            Atalhos &amp; Busca ⌘K
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -552,10 +574,46 @@ const faqItems = [
     });
   }
 
+  function initHomeSidebarFilter(): void {
+    const input = document.getElementById('home-sidebar-filter') as HTMLInputElement | null;
+    const empty = document.getElementById('home-sidebar-empty');
+    if (!input || !empty || input.dataset.bound === 'true') return;
+    input.dataset.bound = 'true';
+
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-home-side-group]'));
+
+    input.addEventListener('input', () => {
+      const q = norm(input.value.trim());
+      let totalVisible = 0;
+
+      for (const group of groups) {
+        const items = Array.from(group.querySelectorAll<HTMLLIElement>('[data-home-filter-item]'));
+        let groupVisible = 0;
+        for (const li of items) {
+          const text = norm(li.dataset.homeFilterText || li.textContent || '');
+          const match = q === '' || text.includes(q);
+          li.hidden = !match;
+          if (match) groupVisible++;
+        }
+        group.hidden = groupVisible === 0;
+        totalVisible += groupVisible;
+      }
+
+      empty.hidden = totalVisible > 0;
+    });
+  }
+
   function syncHomeLocalMemory(): void {
     renderRecent();
     renderBookmarks();
     renderPillarProgress();
+    initHomeSidebarFilter();
   }
 
   syncHomeLocalMemory();
@@ -563,25 +621,24 @@ const faqItems = [
 </script>
 
 <style>
-  /* ─── Docs-First Shell (1400px + Left Sticky Sidebar) ── */
+  /* ─── 2-Pane Super Notes Shell (1440px + Elevated Sidebar) ── */
   .home-shell {
-    max-inline-size: 1400px;
+    max-inline-size: 1440px;
     margin-inline: auto;
-    padding-inline: var(--space-m);
     display: flex;
-    align-items: flex-start;
-    gap: 2.5rem;
+    align-items: stretch;
+    gap: 0;
   }
 
   .home-sidebar {
-    inline-size: 16rem;
+    inline-size: 17.5rem;
     flex-shrink: 0;
+    background-color: var(--color-surface-sidebar);
     border-inline-end: 1px solid var(--color-border);
-    padding-block: var(--space-l);
-    padding-inline-end: var(--space-s);
+    padding: var(--space-m) 0.9rem;
     position: sticky;
     inset-block-start: 6.5rem;
-    max-block-size: calc(100dvh - 6.5rem);
+    block-size: calc(100dvh - 6.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -589,13 +646,78 @@ const faqItems = [
   .home-sidebar-inner {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .home-sidebar-filter-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  :global(.home-sidebar-filter-icon) {
+    position: absolute;
+    inset-inline-start: 0.6rem;
+    color: var(--color-fg-muted);
+    pointer-events: none;
+  }
+
+  .home-sidebar-filter-input {
+    inline-size: 100%;
+    padding: 0.4rem 0.6rem 0.4rem 1.85rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-text-strong);
+    font-family: inherit;
+    font-size: var(--step--2);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .home-sidebar-filter-input::placeholder {
+    color: var(--color-fg-muted);
+  }
+
+  .home-sidebar-filter-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .home-sidebar-empty {
+    margin: 0.5rem 0;
+    text-align: center;
+  }
+
+  .home-sidebar-footer {
+    padding-block-start: var(--space-s);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .home-sidebar-shortcut {
+    inline-size: 100%;
+    padding: 0.42rem 0.6rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-fg-muted);
+    font-size: 11.5px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-sidebar-shortcut:hover {
+      border-color: var(--color-border-hover);
+      color: var(--color-text-strong);
+    }
   }
 
   .home-sidebar-top {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     padding-block-end: var(--space-s);
     border-block-end: 1px solid var(--color-border);
   }
@@ -630,22 +752,23 @@ const faqItems = [
   .side-link {
     display: flex;
     align-items: center;
-    padding: 0.38rem 0.62rem;
-    border-radius: var(--radius-s);
+    padding: 0.42rem 0.65rem;
+    border-radius: 8px;
     font-size: 13.5px;
     color: var(--color-fg-muted);
     text-decoration: none;
-    border-inline-start: 2px solid transparent;
+    border: 1px solid transparent;
     transition: color var(--duration-fast) var(--ease-out),
-                background-color var(--duration-fast) var(--ease-out);
+                background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
   }
 
   .side-link.active,
   .side-link--highlight {
-    color: var(--color-accent);
-    background-color: var(--color-accent-muted);
-    border-inline-start-color: var(--color-accent);
-    font-weight: 500;
+    color: var(--color-text-strong);
+    background-color: var(--color-surface-active);
+    border-color: var(--color-border-strong);
+    font-weight: 600;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -658,14 +781,14 @@ const faqItems = [
 
   .home-main {
     flex: 1 1 0%;
-    max-inline-size: 52rem;
+    max-inline-size: 56rem;
     min-inline-size: 0;
-    padding-block: var(--space-xl) var(--space-3xl);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--space-xl) var(--space-3xl);
   }
 
   @media (max-width: 1024px) {
     .home-shell {
-      padding-inline: var(--space-s);
       display: block;
     }
     .home-sidebar {
@@ -673,7 +796,7 @@ const faqItems = [
     }
     .home-main {
       max-inline-size: 100%;
-      padding-block: var(--space-l) var(--space-2xl);
+      padding: var(--space-l) var(--space-s) var(--space-2xl);
     }
   }
 

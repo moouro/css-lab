@@ -453,6 +453,14 @@ const subnavTabs: SubnavTab[] = [
     -webkit-backdrop-filter: blur(16px);
   }
 
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background-color: var(--color-bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
   .header-top {
     border-block-end: 1px solid var(--color-border);
   }

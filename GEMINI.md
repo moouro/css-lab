@@ -106,6 +106,12 @@
   - Criada `src/pages/projetos.astro` com 5 desafios práticos de CSS moderno + **Projeto Contínuo (Etapa 2 de 3 — Arquitetura Visual CSS)** dando continuidade ao *Gerenciador de Leituras* (`html.mouro.dev/projetos` → `css.mouro.dev/projetos` → `js.mouro.dev/projetos`).
   - **Principais arquivos criados/modificados:** `src/pages/faq.astro`, `src/pages/projetos.astro`, `src/components/global/{Header,Footer}.astro`, `src/pages/index.astro`, `GEMINI.md`.
 
+- **Sessão 2026-12-07 (Upgrade Workspace 2-Pane estilo Super Notes):**
+  - Aplicada hierarquia de **3 superfícies foscas** (`#141619` canvas · `#1b1e23` sidebar · `#252931` ativo/hover no escuro; `#fcfcfb` · `#f3f3f1` · `#e8e8e4` no claro) preservando o acento oficial `rebeccapurple` (`#663399` / `#a78bfa`) e adicionando `@media (prefers-reduced-transparency: reduce)` no Header.
+  - Evoluído `DocLayout.astro` para **Workspace 2-Pane**: sidebar elevada com filtro rápido inline (insensível a acentos + empty state), item ativo em card arredondado, tags e utilitários no rodapé; barra superior do artigo com botão recolher/expandir sidebar (`css-lab-sidebar-collapsed`) e menu popover nativo `•••` (`popover="auto"` + `@supports (position-area: block-end)` com `Dominado`, `Favoritos`, `Copiar link` e `Imprimir/PDF`); TOC lateral direita exibida apenas em `> 1280px` e barra de breadcrumb discreta na base.
+  - Alinhada a sidebar da Home (`src/pages/index.astro`) com a mesma superfície elevada, filtro rápido inline e rodapé de atalhos.
+  - **Principais arquivos atualizados:** `src/styles/tokens.css`, `src/layouts/BaseLayout.astro`, `src/layouts/DocLayout.astro`, `src/components/ui/UiIcon.astro`, `src/components/global/Header.astro`, `src/pages/index.astro`, `DESIGN.md`, `GEMINI.md`.
+
 ---
 
 ## Manutenção de Memória do Projeto

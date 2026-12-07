@@ -1,6 +1,5 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import SidebarLayout from '../components/layout/Sidebar.astro';
 import BookmarkButton from '../components/ui/BookmarkButton.astro';
 import MasteryButton from '../components/ui/MasteryButton.astro';
 import UiIcon from '../components/ui/UiIcon.astro';
@@ -42,52 +41,20 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="doc-container">
-    <SidebarLayout sideWidth="17rem" contentMin="65%" gap="var(--space-l)">
-      <!-- Left: Navigation Sidebar -->
-      <aside class="doc-sidebar">
-        <!-- Mobile Collapsible Accordion (Visível apenas em <= 1024px) -->
-        <details class="mobile-collection-accordion">
-          <summary class="mobile-collection-summary">
-            <span class="mobile-collection-title">
-              <UiIcon name="folder" size={15} class="collection-folder-icon" />
-              <span>{collectionName} <span class="collection-count">({items.length} guias)</span></span>
-            </span>
-            <UiIcon name="chevron-down" size={14} class="mobile-collection-chevron" />
-          </summary>
-          <div class="mobile-collection-content">
-            <nav aria-label="Navegação da coleção no celular">
-              <ul class="nav-tree">
-                {items.map((item) => {
-                  const itemHref = `/${slugBase}/${item.slug}`;
-                  const isActive = normalizedCurrent === itemHref;
-                  return (
-                    <li>
-                      <a
-                        href={itemHref}
-                        class:list={['tree-link', { active: isActive }]}
-                        aria-current={isActive ? 'page' : undefined}
-                      >
-                        {item.title}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </div>
-        </details>
-
-        <!-- Desktop Persistent Sticky Sidebar (Visível apenas em > 1024px) -->
-        <div class="desktop-sidebar-sticky">
-          <div class="sidebar-header">
-            <a href={`/${slugBase}`} class="collection-back-link">
-              <span class="text-xs font-semibold tracking-caps text-muted">{collectionName}</span>
-              <span class="text-xs text-accent" aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <nav aria-label="Navegação da coleção">
+  <div class="doc-workspace" id="doc-workspace" data-sidebar-collapsed="false">
+    <!-- Pane 1: Left Navigation Sidebar (Elevated Matte Surface) -->
+    <aside class="doc-sidebar" aria-label="Navegação da coleção">
+      <!-- Mobile Collapsible Accordion (<= 1024px) -->
+      <details class="mobile-collection-accordion">
+        <summary class="mobile-collection-summary">
+          <span class="mobile-collection-title">
+            <UiIcon name="folder" size={15} class="collection-folder-icon" />
+            <span>{collectionName} <span class="collection-count">({items.length} guias)</span></span>
+          </span>
+          <UiIcon name="chevron-down" size={14} class="mobile-collection-chevron" />
+        </summary>
+        <div class="mobile-collection-content">
+          <nav aria-label="Navegação da coleção no celular">
             <ul class="nav-tree">
               {items.map((item) => {
                 const itemHref = `/${slugBase}/${item.slug}`;
@@ -99,7 +66,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
                       class:list={['tree-link', { active: isActive }]}
                       aria-current={isActive ? 'page' : undefined}
                     >
-                      {item.title}
+                      <span class="tree-link-text">{item.title}</span>
                     </a>
                   </li>
                 );
@@ -107,10 +74,133 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
             </ul>
           </nav>
         </div>
-      </aside>
+      </details>
 
-      <!-- Center & Right: Main Content & Floating TOC -->
-      <div class="doc-main-col">
+      <!-- Desktop Persistent 2-Pane Sidebar (> 1024px) -->
+      <div class="desktop-sidebar-sticky">
+        <div class="sidebar-top">
+          <div class="sidebar-header">
+            <a href={`/${slugBase}`} class="collection-back-link">
+              <span class="collection-back-title font-mono">{collectionName}</span>
+              <span class="collection-back-count font-mono">{items.length}</span>
+            </a>
+          </div>
+
+          <div class="sidebar-filter-wrap">
+            <UiIcon name="search" size={13} class="sidebar-filter-icon" />
+            <input
+              type="search"
+              id="doc-sidebar-filter"
+              class="sidebar-filter-input"
+              placeholder="Filtrar guias..."
+              aria-label={`Filtrar guias em ${collectionName}`}
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <nav class="sidebar-scroll-area" aria-label={`Guias de ${collectionName}`}>
+          <ul class="nav-tree" id="doc-sidebar-list">
+            {items.map((item, idx) => {
+              const itemHref = `/${slugBase}/${item.slug}`;
+              const isActive = normalizedCurrent === itemHref;
+              return (
+                <li data-filter-item data-filter-text={item.title}>
+                  <a
+                    href={itemHref}
+                    class:list={['tree-link', { active: isActive }]}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <span class="tree-link-num font-mono">{String(idx + 1).padStart(2, '0')}</span>
+                    <span class="tree-link-text">{item.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <p id="doc-sidebar-empty" class="sidebar-empty-state text-xs text-muted" hidden>
+            Nenhum guia encontrado.
+          </p>
+        </nav>
+
+        <div class="sidebar-footer">
+          {tags.length > 0 && (
+            <div class="sidebar-tags" aria-label="Tags deste guia">
+              {tags.slice(0, 5).map((tag) => (
+                <span class="sidebar-tag font-mono">#{tag}</span>
+              ))}
+            </div>
+          )}
+          <div class="sidebar-utils">
+            <a href="/projetos" class="sidebar-util-link">Projetos</a>
+            <a href="/faq" class="sidebar-util-link">FAQ</a>
+            <button type="button" class="sidebar-util-btn font-mono" data-open-search>Atalhos ⌘K</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Pane 2: Reading Canvas + Wide-Screen TOC (> 1280px) -->
+    <div class="doc-main-col">
+      <!-- Top Document Toolbar (Super Notes style) -->
+      <div class="doc-toolbar" data-pagefind-ignore>
+        <div class="doc-toolbar-left">
+          <button
+            type="button"
+            id="doc-sidebar-toggle"
+            class="toolbar-icon-btn"
+            aria-label="Recolher ou expandir barra lateral"
+            aria-pressed="false"
+            title="Recolher ou expandir barra lateral"
+          >
+            <UiIcon name="panel-left" size={16} />
+          </button>
+          <a href={`/${slugBase}`} class="toolbar-collection-pill font-mono text-xs">
+            {collectionName}
+          </a>
+        </div>
+
+        <div class="doc-toolbar-right">
+          <div class="doc-toolbar-quick">
+            <MasteryButton url={normalizedCurrent} />
+            <BookmarkButton title={title} url={normalizedCurrent} />
+          </div>
+
+          <!-- Native Popover Action Panel (button-revealing-a-button-group per modern-web-guidance) -->
+          <button
+            type="button"
+            id="doc-actions-trigger"
+            class="toolbar-icon-btn"
+            popovertarget="doc-actions-popover"
+            aria-label="Mais ações do guia"
+            title="Mais ações do guia"
+          >
+            <UiIcon name="more-horizontal" size={16} />
+          </button>
+
+          <div id="doc-actions-popover" popover="auto" class="doc-actions-popover">
+            <button type="button" class="popover-action-btn" data-popover-action="mastery">
+              <UiIcon name="check-circle" size={15} class="popover-action-icon" />
+              <span data-popover-mastery-label>Marcar como Dominado</span>
+            </button>
+            <button type="button" class="popover-action-btn" data-popover-action="bookmark">
+              <UiIcon name="star" size={15} class="popover-action-icon" />
+              <span data-popover-bookmark-label>Salvar nos Favoritos</span>
+            </button>
+            <hr class="popover-sep" />
+            <button type="button" class="popover-action-btn" data-popover-action="copy-link">
+              <UiIcon name="link" size={15} class="popover-action-icon" />
+              <span data-popover-copy-label>Copiar link da página</span>
+            </button>
+            <button type="button" class="popover-action-btn" data-popover-action="print">
+              <UiIcon name="printer" size={15} class="popover-action-icon" />
+              <span>Imprimir / Salvar PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-canvas-inner">
         <div class="doc-content-wrapper">
           <article
             class="doc-article stack"
@@ -121,31 +211,14 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
             data-doc-url={normalizedCurrent}
             data-doc-section={collectionName}
           >
-            <!-- Breadcrumbs -->
-            <nav aria-label="Localização na plataforma" class="doc-breadcrumbs" data-pagefind-ignore>
-              <ol class="breadcrumb-list">
-                <li><a href="/" class="breadcrumb-link">Início</a></li>
-                <li class="breadcrumb-sep" aria-hidden="true">/</li>
-                <li><a href={`/${slugBase}`} class="breadcrumb-link">{collectionName}</a></li>
-                <li class="breadcrumb-sep" aria-hidden="true">/</li>
-                <li class="breadcrumb-current" aria-current="page">{title}</li>
-              </ol>
-            </nav>
-
             <header class="doc-header stack" style="--stack-space: var(--space-2xs);">
-              <div class="doc-meta-bar cluster" data-pagefind-ignore style="--cluster-space: var(--space-xs); --cluster-justify: space-between; align-items: center;">
-                <div class="cluster" style="--cluster-space: var(--space-3xs); --cluster-justify: flex-start; align-items: center;">
-                  {difficulty && (
-                    <span class="badge badge-difficulty">{difficulty}</span>
-                  )}
-                  {tags.map((tag) => (
-                    <span class="badge badge-tag">#{tag}</span>
-                  ))}
-                </div>
-                <div class="doc-actions cluster" style="--cluster-space: var(--space-2xs); align-items: center;">
-                  <MasteryButton url={normalizedCurrent} />
-                  <BookmarkButton title={title} url={normalizedCurrent} />
-                </div>
+              <div class="doc-meta-bar cluster" data-pagefind-ignore style="--cluster-space: var(--space-3xs); --cluster-justify: flex-start; align-items: center;">
+                {difficulty && (
+                  <span class="badge badge-difficulty">{difficulty}</span>
+                )}
+                {tags.map((tag) => (
+                  <span class="badge badge-tag">#{tag}</span>
+                ))}
               </div>
               <h1 class="doc-title">{title}</h1>
               {description && <p class="doc-desc text-lg text-muted">{description}</p>}
@@ -211,7 +284,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
                               aria-current={isActive ? 'page' : undefined}
                             >
                               <span class="quick-nav-num">#{String(idx + 1).padStart(2, '0')}</span>
-                              <span>{item.title}</span>
+                              <span class="tree-link-text">{item.title}</span>
                               {isActive && <span class="current-pill">Lendo agora</span>}
                             </a>
                           </li>
@@ -222,13 +295,24 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
                 </details>
               </div>
             </nav>
+
+            <!-- Bottom Breadcrumb Bar (Super Notes style) -->
+            <nav aria-label="Localização na plataforma" class="doc-bottom-bar" data-pagefind-ignore>
+              <ol class="breadcrumb-list">
+                <li><a href="/" class="breadcrumb-link">Início</a></li>
+                <li class="breadcrumb-sep" aria-hidden="true">›</li>
+                <li><a href={`/${slugBase}`} class="breadcrumb-link">{collectionName}</a></li>
+                <li class="breadcrumb-sep" aria-hidden="true">›</li>
+                <li class="breadcrumb-current" aria-current="page">{title}</li>
+              </ol>
+            </nav>
           </article>
 
-          <!-- Floating TOC (if headings exist) -->
+          <!-- Floating TOC (Wide screens > 1280px) -->
           {headings.length > 0 && (
             <aside class="doc-toc">
               <div class="toc-sticky stack" style="--stack-space: var(--space-xs);">
-                <span class="text-xs font-semibold tracking-caps text-muted">Nesta página</span>
+                <span class="toc-heading font-mono text-xs text-muted">Nesta página</span>
                 <nav class="toc-nav" aria-label="Sumário da página">
                   <ul class="toc-list">
                     {headings.filter(h => h.depth <= 3).map((h) => (
@@ -245,12 +329,13 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
           )}
         </div>
       </div>
-    </SidebarLayout>
+    </div>
   </div>
 </BaseLayout>
 
 <script>
   const RECENT_STORAGE_KEY = 'css-lab-recent';
+  const SIDEBAR_COLLAPSE_KEY = 'css-lab-sidebar-collapsed';
   let cleanupTocSpy: (() => void) | null = null;
   let docLayoutListenersBound = false;
 
@@ -263,6 +348,13 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   interface TocEntry {
     link: HTMLAnchorElement;
     heading: HTMLElement;
+  }
+
+  function normalizeText(str: string): string {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 
   function isValidRecent(item: unknown): item is RecentItem {
@@ -297,6 +389,59 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
       localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(updated));
     } catch {
       // Storage indisponível
+    }
+  }
+
+  function initSidebarState(): void {
+    const workspace = document.getElementById('doc-workspace');
+    const toggleBtn = document.getElementById('doc-sidebar-toggle');
+    if (!workspace || !toggleBtn) return;
+
+    try {
+      const collapsed = localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === 'true';
+      workspace.setAttribute('data-sidebar-collapsed', collapsed ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+    } catch {
+      // Ignora indisponibilidade de storage
+    }
+  }
+
+  function initSidebarFilter(): void {
+    const input = document.getElementById('doc-sidebar-filter') as HTMLInputElement | null;
+    const list = document.getElementById('doc-sidebar-list');
+    const empty = document.getElementById('doc-sidebar-empty');
+    if (!input || !list || !empty || input.dataset.bound === 'true') return;
+    input.dataset.bound = 'true';
+
+    const items = Array.from(list.querySelectorAll<HTMLLIElement>('[data-filter-item]'));
+    input.addEventListener('input', () => {
+      const query = normalizeText(input.value.trim());
+      let visibleCount = 0;
+
+      for (const li of items) {
+        const text = normalizeText(li.dataset.filterText || li.textContent || '');
+        const match = query === '' || text.includes(query);
+        li.hidden = !match;
+        if (match) visibleCount++;
+      }
+
+      empty.hidden = visibleCount > 0;
+    });
+  }
+
+  function syncPopoverLabels(): void {
+    const masteryBtn = document.querySelector<HTMLButtonElement>('.mastery-btn');
+    const bookmarkBtn = document.querySelector<HTMLButtonElement>('.bookmark-btn');
+    const masteryLabel = document.querySelector<HTMLElement>('[data-popover-mastery-label]');
+    const bookmarkLabel = document.querySelector<HTMLElement>('[data-popover-bookmark-label]');
+
+    if (masteryBtn && masteryLabel) {
+      const isMastered = masteryBtn.getAttribute('aria-pressed') === 'true';
+      masteryLabel.textContent = isMastered ? 'Remover de Dominado' : 'Marcar como Dominado';
+    }
+    if (bookmarkBtn && bookmarkLabel) {
+      const isSaved = bookmarkBtn.getAttribute('aria-pressed') === 'true';
+      bookmarkLabel.textContent = isSaved ? 'Remover dos Favoritos' : 'Salvar nos Favoritos';
     }
   }
 
@@ -374,7 +519,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
       } else {
         for (let i = 0; i < entries.length; i++) {
           const rect = entries[i].heading.getBoundingClientRect();
-          if (rect.top <= 128) {
+          if (rect.top <= 148) {
             activeIndex = i;
           } else {
             break;
@@ -427,11 +572,83 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
   function handleDocPageLoad(): void {
     recordRecentDoc();
+    initSidebarState();
+    initSidebarFilter();
+    syncPopoverLabels();
     initTocScrollSpy();
   }
 
   if (!docLayoutListenersBound) {
     docLayoutListenersBound = true;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+
+      const sidebarToggle = target.closest('#doc-sidebar-toggle');
+      if (sidebarToggle) {
+        const workspace = document.getElementById('doc-workspace');
+        if (!workspace) return;
+        const nextCollapsed = workspace.getAttribute('data-sidebar-collapsed') !== 'true';
+        workspace.setAttribute('data-sidebar-collapsed', nextCollapsed ? 'true' : 'false');
+        sidebarToggle.setAttribute('aria-pressed', nextCollapsed ? 'true' : 'false');
+        try {
+          localStorage.setItem(SIDEBAR_COLLAPSE_KEY, nextCollapsed ? 'true' : 'false');
+        } catch {
+          // Storage indisponível
+        }
+        return;
+      }
+
+      if (target.closest('#doc-actions-trigger')) {
+        syncPopoverLabels();
+        return;
+      }
+
+      const popoverBtn = target.closest<HTMLButtonElement>('[data-popover-action]');
+      if (popoverBtn) {
+        const action = popoverBtn.dataset.popoverAction;
+        const popover = document.getElementById('doc-actions-popover') as HTMLElement | null;
+
+        if (action === 'mastery') {
+          document.querySelector<HTMLButtonElement>('.mastery-btn')?.click();
+          syncPopoverLabels();
+          if (popover && 'hidePopover' in popover) {
+            try { (popover as HTMLElement & { hidePopover: () => void }).hidePopover(); } catch {}
+          }
+          return;
+        }
+
+        if (action === 'bookmark') {
+          document.querySelector<HTMLButtonElement>('.bookmark-btn')?.click();
+          syncPopoverLabels();
+          if (popover && 'hidePopover' in popover) {
+            try { (popover as HTMLElement & { hidePopover: () => void }).hidePopover(); } catch {}
+          }
+          return;
+        }
+
+        if (action === 'copy-link') {
+          const labelEl = popoverBtn.querySelector<HTMLElement>('[data-popover-copy-label]');
+          void navigator.clipboard?.writeText(window.location.href).catch(() => {});
+          if (labelEl) {
+            labelEl.textContent = 'Link copiado ✓';
+            window.setTimeout(() => {
+              labelEl.textContent = 'Copiar link da página';
+            }, 1800);
+          }
+          return;
+        }
+
+        if (action === 'print') {
+          if (popover && 'hidePopover' in popover) {
+            try { (popover as HTMLElement & { hidePopover: () => void }).hidePopover(); } catch {}
+          }
+          window.print();
+        }
+      }
+    });
+
     document.addEventListener('astro:page-load', handleDocPageLoad);
     document.addEventListener('astro:before-swap', () => {
       cleanupTocSpy?.();
@@ -443,48 +660,129 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 </script>
 
 <style>
-  .doc-container {
+  /* ─── 2-Pane Super Notes Workspace ───────────────────── */
+  .doc-workspace {
     max-inline-size: 1440px;
     margin-inline: auto;
-    padding-inline: var(--space-s);
-    padding-block: var(--space-m);
+    display: grid;
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    min-block-size: calc(100dvh - 6.5rem);
     min-inline-size: 0;
-    max-inline-size: 100%;
   }
 
-  /* Desktop Sticky Sidebar */
+  .doc-workspace[data-sidebar-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doc-workspace[data-sidebar-collapsed="true"] .doc-sidebar {
+    display: none;
+  }
+
+  /* Pane 1: Elevated Matte Sidebar */
+  .doc-sidebar {
+    background-color: var(--color-surface-sidebar);
+    border-inline-end: 1px solid var(--color-border);
+    min-inline-size: 0;
+  }
+
   .desktop-sidebar-sticky {
     position: sticky;
-    inset-block-start: 7.5rem;
-    max-block-size: calc(100dvh - 8.5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    inset-block-start: 6.5rem;
+    block-size: calc(100dvh - 6.5rem);
     display: flex;
     flex-direction: column;
-    gap: var(--space-s);
+    overflow: hidden;
   }
 
-  .doc-sidebar {
-    border-inline-end: 1px solid var(--color-border);
-    padding-inline-end: var(--space-m);
+  .sidebar-top {
+    padding: 0.9rem 0.9rem 0.75rem;
+    border-block-end: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex-shrink: 0;
   }
 
   .sidebar-header {
-    margin-block-end: var(--space-2xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .collection-back-link {
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
     gap: var(--space-3xs);
     text-decoration: none;
-    transition: opacity var(--duration-fast);
+    color: var(--color-text-strong);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .collection-back-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+
+  .collection-back-count {
+    font-size: 11px;
+    padding: 0.1rem 0.42rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-fg-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .collection-back-link:hover {
-      opacity: 0.8;
+    .collection-back-link:hover .collection-back-title {
+      text-decoration: underline;
     }
+  }
+
+  .sidebar-filter-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  :global(.sidebar-filter-icon) {
+    position: absolute;
+    inset-inline-start: 0.6rem;
+    color: var(--color-fg-muted);
+    pointer-events: none;
+  }
+
+  .sidebar-filter-input {
+    inline-size: 100%;
+    padding: 0.4rem 0.6rem 0.4rem 1.85rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-text-strong);
+    font-family: inherit;
+    font-size: var(--step--2);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .sidebar-filter-input::placeholder {
+    color: var(--color-fg-muted);
+  }
+
+  .sidebar-filter-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  .sidebar-scroll-area {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.65rem 0.7rem;
   }
 
   .nav-tree {
@@ -493,32 +791,112 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
   .tree-link {
-    display: block;
-    font-size: var(--step--1);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 13.5px;
     color: var(--color-fg-muted);
-    padding-inline: var(--space-xs);
-    padding-block: 0.35rem;
-    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
     text-decoration: none;
-    transition: color var(--duration-fast), background-color var(--duration-fast);
+    min-inline-size: 0;
+    transition: color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .tree-link-num {
+    font-size: 11px;
+    color: var(--color-fg-subtle);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tree-link-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .tree-link:hover {
-      color: var(--color-fg);
+    .tree-link:not(.active):hover {
+      color: var(--color-text-strong);
       background-color: var(--color-bg-hover);
       text-decoration: none;
     }
   }
 
   .tree-link.active {
-    color: var(--color-accent);
-    background-color: var(--color-accent-muted);
+    background-color: var(--color-surface-active);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
     font-weight: 600;
+  }
+
+  .tree-link.active .tree-link-num {
+    color: var(--color-accent);
+  }
+
+  .sidebar-empty-state {
+    margin: 0.75rem 0.5rem;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 0.75rem 0.9rem;
+    border-block-start: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .sidebar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .sidebar-tag {
+    font-size: 11px;
+    color: var(--color-fg-muted);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+
+  .sidebar-utils {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .sidebar-util-link,
+  .sidebar-util-btn {
+    font-size: 11.5px;
+    color: var(--color-fg-muted);
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-util-link:hover,
+    .sidebar-util-btn:hover {
+      color: var(--color-text-strong);
+      text-decoration: none;
+    }
   }
 
   /* Mobile Collapsible Accordion */
@@ -526,8 +904,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     display: none;
     background-color: var(--color-bg-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-l);
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-m);
     margin-block-end: 0;
   }
 
@@ -581,47 +958,183 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     overscroll-behavior: contain;
   }
 
-  /* Breadcrumbs */
-  .doc-breadcrumbs {
-    margin-block-end: var(--space-2xs);
+  /* Pane 2: Reading Canvas & Top Toolbar */
+  .doc-main-col {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    display: flex;
+    flex-direction: column;
   }
 
-  .breadcrumb-list {
+  .doc-toolbar {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-3xs);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: var(--step--2);
-    font-family: var(--font-mono);
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: 0.6rem var(--space-l);
+    border-block-end: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    min-block-size: 48px;
   }
 
-  .breadcrumb-link {
+  .doc-toolbar-left,
+  .doc-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+  }
+
+  .doc-toolbar-quick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .toolbar-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-s);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--color-fg-muted);
-    text-decoration: none;
-    transition: color var(--duration-fast);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                transform 120ms var(--ease-out);
+  }
+
+  .toolbar-icon-btn[aria-pressed="true"] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-muted);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .breadcrumb-link:hover {
+    .toolbar-icon-btn:hover {
+      color: var(--color-text-strong);
+      background-color: var(--color-bg-hover);
+      border-color: var(--color-border);
+    }
+  }
+
+  .toolbar-collection-pill {
+    color: var(--color-fg-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .toolbar-collection-pill:hover {
+      color: var(--color-text-strong);
+      text-decoration: none;
+    }
+  }
+
+  /* Native Action Popover (Super Notes ••• menu, viewport-aware-dropdowns compliant) */
+  .doc-actions-popover {
+    padding: 0.35rem;
+    min-inline-size: 220px;
+    max-inline-size: calc(100dvw - 2rem);
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-popover-bg);
+    color: var(--color-fg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  @supports (position-area: block-end) {
+    .doc-actions-popover {
+      inset: auto;
+      margin: 0;
+      margin-block-start: 0.35rem;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .doc-actions-popover {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+      transform-origin: top right;
+      transition: opacity 140ms var(--ease-out),
+                  transform 140ms var(--ease-out),
+                  display 140ms var(--ease-out),
+                  overlay 140ms var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    .doc-actions-popover:popover-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @starting-style {
+      .doc-actions-popover:popover-open {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+      }
+    }
+  }
+
+  .popover-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    inline-size: 100%;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-s);
+    border: none;
+    background: transparent;
+    color: var(--color-text-strong);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  :global(.popover-action-icon) {
+    color: var(--color-fg-muted);
+    flex-shrink: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .popover-action-btn:hover {
+      background-color: var(--color-bg-hover);
+    }
+    .popover-action-btn:hover :global(.popover-action-icon) {
       color: var(--color-accent);
     }
   }
 
-  .breadcrumb-sep {
-    color: var(--color-fg-subtle);
+  .popover-sep {
+    border: none;
+    border-block-start: 1px solid var(--color-border);
+    margin: 0.3rem 0.25rem;
   }
 
-  .breadcrumb-current {
-    color: var(--color-fg);
-    font-weight: 600;
-  }
-
-  .doc-main-col {
+  .doc-canvas-inner {
+    padding: var(--space-l) var(--space-xl) var(--space-2xl);
     min-inline-size: 0;
-    max-inline-size: 100%;
+  }
+
+  .doc-content-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13.5rem;
+    gap: var(--space-xl);
+    min-inline-size: 0;
+    max-inline-size: 1080px;
+    margin-inline: auto;
   }
 
   .doc-article {
@@ -629,17 +1142,11 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     max-inline-size: 100%;
   }
 
-  .doc-content-wrapper {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    gap: var(--space-xl);
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  @media (max-width: 1080px) {
+  /* 2 pure panes on laptops <= 1280px (TOC only on wide screens > 1280px) */
+  @media (max-width: 1280px) {
     .doc-content-wrapper {
       grid-template-columns: minmax(0, 1fr);
+      max-inline-size: 48rem;
     }
     .doc-toc {
       display: none;
@@ -647,27 +1154,14 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   }
 
   @media (max-width: 1024px) {
-    .doc-container :global(.with-sidebar) {
-      display: flex;
-      flex-direction: column !important;
-      gap: var(--space-xs) !important;
-    }
-
-    .doc-container :global(.with-sidebar > :first-child),
-    .doc-container :global(.with-sidebar > :last-child) {
-      flex-basis: auto !important;
-      min-inline-size: 0 !important;
-      max-inline-size: 100% !important;
-      inline-size: 100% !important;
+    .doc-workspace {
+      display: block;
     }
 
     .doc-sidebar {
+      background-color: transparent;
       border-inline-end: none;
-      padding-inline-end: 0;
-      border-block-end: none;
-      padding-block-end: var(--space-xs);
-      margin-block-end: 0;
-      inline-size: 100%;
+      padding: var(--space-s) var(--space-s) 0;
     }
 
     .desktop-sidebar-sticky {
@@ -678,12 +1172,31 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
       display: block;
       inline-size: 100%;
     }
+
+    #doc-sidebar-toggle {
+      display: none;
+    }
+
+    .doc-toolbar {
+      padding-inline: var(--space-s);
+    }
+
+    .doc-canvas-inner {
+      padding: var(--space-m) var(--space-s) var(--space-xl);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .doc-toolbar-quick {
+      display: none;
+    }
   }
 
   .doc-title {
     font-size: var(--step-4);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.15;
+    margin: 0;
   }
 
   .doc-divider {
@@ -698,6 +1211,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     padding-inline: 0.6em;
     padding-block: 0.18em;
     border-radius: var(--radius-full);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .badge-difficulty {
@@ -712,12 +1227,19 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     background-color: var(--color-bg-inset);
   }
 
+  /* Wide-screen Right TOC (> 1280px) */
   .toc-sticky {
     position: sticky;
     inset-block-start: 7.5rem;
     max-block-size: calc(100dvh - 8.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  .toc-heading {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
   }
 
   .toc-nav {
@@ -805,9 +1327,9 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     margin-block: var(--space-xs);
   }
 
-  /* ═══ Navegação Sequencial de Artigos (Pagination Cards) ═══ */
+  /* Pagination Cards */
   .doc-pagination-nav {
-    margin-block-start: var(--space-xl);
+    margin-block-start: var(--space-l);
     display: flex;
     flex-direction: column;
     gap: var(--space-m);
@@ -826,22 +1348,19 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     padding: var(--space-s) var(--space-m);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-l);
-    background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-sm);
+    background-color: transparent;
     text-decoration: none;
     color: var(--color-fg);
     transition: border-color var(--duration-normal) var(--ease-out),
-                background-color var(--duration-normal) var(--ease-out),
-                box-shadow var(--duration-normal) var(--ease-out);
+                background-color var(--duration-normal) var(--ease-out);
     min-block-size: 4.5rem;
     justify-content: center;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .pagination-card:hover {
-      background-color: var(--color-surface-hover);
+      background-color: var(--color-bg-surface);
       border-color: var(--color-accent);
-      box-shadow: var(--shadow-md);
       text-decoration: none;
     }
 
@@ -852,8 +1371,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
   .pagination-next {
     text-align: end;
-    border-color: var(--color-accent-muted);
-    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-strong);
   }
 
   .pagination-prev {
@@ -873,8 +1391,48 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     font-size: var(--step-0);
     font-weight: 700;
     line-height: 1.25;
-    color: var(--color-fg);
+    color: var(--color-text-strong);
     transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Bottom Breadcrumb Bar (Super Notes status strip) */
+  .doc-bottom-bar {
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-s);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--step--2);
+    font-family: var(--font-mono);
+  }
+
+  .breadcrumb-link {
+    color: var(--color-fg-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumb-link:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .breadcrumb-sep {
+    color: var(--color-fg-subtle);
+  }
+
+  .breadcrumb-current {
+    color: var(--color-text-strong);
+    font-weight: 600;
   }
 
   .mobile-bottom-navigator {
@@ -896,6 +1454,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     padding: 0.1em 0.5em;
     border-radius: var(--radius-full);
     margin-inline-start: auto;
+    white-space: nowrap;
   }
 
   @media (max-width: 640px) {
@@ -906,7 +1465,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
     .pagination-next {
       text-align: start;
-      order: -1; /* O botão de próximo aparece em primeiro no mobile! */
+      order: -1;
     }
 
     .mobile-bottom-navigator {
@@ -916,6 +1475,27 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     .bottom-accordion {
       margin-block-start: var(--space-xs);
       margin-block-end: 0;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .toolbar-icon-btn {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  @media print {
+    .doc-sidebar,
+    .doc-toolbar,
+    .doc-toc,
+    .doc-pagination-nav,
+    .doc-bottom-bar {
+      display: none !important;
+    }
+    .doc-workspace,
+    .doc-content-wrapper {
+      display: block !important;
     }
   }
 </style>

@@ -14,26 +14,26 @@
   /* ─── Mandatory: Native browser color-scheme ───────── */
   color-scheme: light dark;
 
-  /* ─── Neutral Scale (Ergonomic Charcoal & Soft Paper) ─ */
-  --gray-0: #08080a;
-  --gray-1: #0c0c0e;
-  --gray-2: #121216;
-  --gray-3: #16161b;
-  --gray-4: #1f1f27;
-  --gray-5: #2d2d37;
-  --gray-6: #52525e;
-  --gray-7: #71717c;
-  --gray-8: #8b8b96;
-  --gray-9: #b4b4be;
-  --gray-10: #d4d4dc;
-  --gray-11: #c8c8d0;
-  --gray-12: #ececef;
+  /* ─── Neutral Scale (3-Level Matte Graphite & Soft Paper) ─ */
+  --gray-0: #0f1114;
+  --gray-1: #141619;
+  --gray-2: #1b1e23;
+  --gray-3: #252931;
+  --gray-4: #2f3540;
+  --gray-5: #3f4654;
+  --gray-6: #5d6678;
+  --gray-7: #778091;
+  --gray-8: #8b93a1;
+  --gray-9: #b4bac6;
+  --gray-10: #d4d8e0;
+  --gray-11: #c7ccd6;
+  --gray-12: #eceef2;
 
   /* Light Scale Equivalents */
   --light-bg: #fcfcfb;
-  --light-bg-raised: #ffffff;
-  --light-bg-hover: #f4f4f2;
-  --light-bg-inset: #f4f4f2;
+  --light-bg-raised: #f3f3f1;
+  --light-bg-hover: #e8e8e4;
+  --light-bg-inset: #f0f0ed;
   --light-border: rgb(24 24 27 / 0.09);
   --light-border-hover: rgb(24 24 27 / 0.18);
   --light-text: #3f3f46;
@@ -46,22 +46,27 @@
   --color-accent-dark: #a78bfa;
   --color-accent: light-dark(var(--color-accent-light), var(--color-accent-dark));
   --color-accent-hover: light-dark(#562884, #c4b5fd);
-  --color-on-accent: light-dark(#ffffff, #0c0c0e);
-  --color-accent-muted: light-dark(rgb(102 51 153 / 0.08), rgb(167 139 250 / 0.12));
+  --color-on-accent: light-dark(#ffffff, #141619);
+  --color-accent-muted: light-dark(rgb(102 51 153 / 0.09), rgb(167 139 250 / 0.14));
   --accent-muted: var(--color-accent-muted);
 
   /* ─── Semantic Tokens using light-dark() ────────────── */
   --color-bg: light-dark(var(--light-bg), var(--gray-1));
   --color-bg-raised: light-dark(var(--light-bg-raised), var(--gray-2));
   --color-bg-hover: light-dark(var(--light-bg-hover), var(--gray-3));
-  --color-bg-inset: light-dark(var(--light-bg-inset), var(--gray-3));
+  --color-bg-inset: light-dark(var(--light-bg-inset), var(--gray-2));
   --color-bg-subtle: var(--color-bg-inset);
-  --color-header-bg: light-dark(rgb(252 252 251 / 0.94), rgb(12 12 14 / 0.94));
+  --color-header-bg: light-dark(rgb(252 252 251 / 0.92), rgb(20 22 25 / 0.92));
+
+  /* 3-Pane / 2-Pane Workspace Surfaces */
+  --color-surface-sidebar: light-dark(#f3f3f1, #1b1e23);
+  --color-surface-active: light-dark(#e8e8e4, #252931);
+  --color-popover-bg: light-dark(#ffffff, #20242c);
 
   /* Hairline translucent borders */
   --color-border: light-dark(rgb(24 24 27 / 0.09), rgb(255 255 255 / 0.08));
-  --color-border-strong: light-dark(rgb(24 24 27 / 0.14), rgb(255 255 255 / 0.14));
-  --color-border-hover: light-dark(rgb(24 24 27 / 0.18), rgb(255 255 255 / 0.16));
+  --color-border-strong: light-dark(rgb(24 24 27 / 0.15), rgb(255 255 255 / 0.14));
+  --color-border-hover: light-dark(rgb(24 24 27 / 0.2), rgb(255 255 255 / 0.18));
   --color-border-subtle: light-dark(rgb(24 24 27 / 0.05), rgb(255 255 255 / 0.05));
 
   --color-text: light-dark(var(--light-text), var(--gray-11));
@@ -70,8 +75,8 @@
   --color-text-subtle: light-dark(var(--light-text-subtle), var(--gray-7));
   --color-text-code: light-dark(var(--light-text-strong), var(--gray-12));
 
-  --color-surface: light-dark(#ffffff, #121216);
-  --color-surface-hover: light-dark(#ffffff, #16161b);
+  --color-surface: light-dark(#ffffff, #1b1e23);
+  --color-surface-hover: light-dark(#f7f7f5, #252931);
 
   /* ─── Universal Semantic Aliases ───────────────────── */
   --color-fg: var(--color-text);
