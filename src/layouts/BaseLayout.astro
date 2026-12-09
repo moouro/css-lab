@@ -28,8 +28,7 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141619" />
+    <meta name="theme-color" content="#fcfcfb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | CSS Lab</title>
     <meta name="description" content={description} />
@@ -41,8 +40,8 @@ const {
       />
     )}
 
-    <!-- MANDATORY: Declare supported schemes for browser canvas & native UI -->
-    <meta name="color-scheme" content="light dark" />
+    <!-- MANDATORY: Strict light default; dark only via explicit toggle -->
+    <meta name="color-scheme" content="light" />
 
     <!-- Inline script to prevent FOUC with strict allowlist validation -->
     <script is:inline>
@@ -50,8 +49,13 @@ const {
         try {
           const stored = localStorage.getItem('css-lab-theme');
           const meta = document.querySelector('meta[name="color-scheme"]');
-          if ((stored === 'light' || stored === 'dark') && meta) {
-            meta.content = stored;
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          const isDark = stored === 'dark';
+          if (meta) {
+            meta.content = isDark ? 'dark' : 'light';
+          }
+          if (themeMeta) {
+            themeMeta.content = isDark ? '#141619' : '#fcfcfb';
           }
         } catch (_) {}
       })();

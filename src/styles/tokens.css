@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════
-   CSS Lab — Design Tokens (Docs-First Ergonomic / rebeccapurple)
+   CSS Lab — Design Tokens (Ergonomic Light Default / rebeccapurple)
    - Uses @theme for Tailwind CSS v4 typography integration
-   - Uses light-dark() for automatic color-scheme resolution
-   - Ergonomic matte surfaces (#0c0c0e / #fcfcfb) & hairline borders
+   - Uses light-dark() with light (#fcfcfb) as strict default
+   - Dark (#141619) activated exclusively via theme toggle
    ═══════════════════════════════════════════════════════ */
 
 @theme {
@@ -11,8 +11,8 @@
 }
 
 :root {
-  /* ─── Mandatory: Native browser color-scheme ───────── */
-  color-scheme: light dark;
+  /* ─── Mandatory: Strict light mode default (dark only via toggle) ─ */
+  color-scheme: light;
 
   /* ─── Neutral Scale (3-Level Matte Graphite & Soft Paper) ─ */
   --gray-0: #0f1114;
@@ -51,12 +51,14 @@
   --accent-muted: var(--color-accent-muted);
 
   /* ─── Semantic Tokens using light-dark() ────────────── */
+  --color-shell-bg: light-dark(#f3f3f1, #101215);
   --color-bg: light-dark(var(--light-bg), var(--gray-1));
+  --color-sheet-bg: var(--color-bg);
   --color-bg-raised: light-dark(var(--light-bg-raised), var(--gray-2));
   --color-bg-hover: light-dark(var(--light-bg-hover), var(--gray-3));
-  --color-bg-inset: light-dark(var(--light-bg-inset), var(--gray-2));
+  --color-bg-inset: light-dark(var(--light-bg-inset), #101215);
   --color-bg-subtle: var(--color-bg-inset);
-  --color-header-bg: light-dark(rgb(252 252 251 / 0.92), rgb(20 22 25 / 0.92));
+  --color-header-bg: light-dark(rgb(252 252 251 / 0.98), rgb(20 22 25 / 0.98));
 
   /* 3-Pane / 2-Pane Workspace Surfaces */
   --color-surface-sidebar: light-dark(#f3f3f1, #1b1e23);

@@ -26,6 +26,7 @@
   html {
     color: var(--color-text);
     background-color: var(--color-bg);
+    caret-color: var(--color-accent);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;

@@ -15,7 +15,6 @@ const cheatsheetsEntries = await getPublishedCollection('cheatsheets');
 const tokensEntries = await getPublishedCollection('design-tokens');
 
 interface PillarItem {
-  index: string;
   icon: IconName;
   title: string;
   desc: string;
@@ -27,7 +26,6 @@ interface PillarItem {
 
 const pillars: PillarItem[] = [
   {
-    index: '01',
     icon: 'flexbox-lab',
     title: 'Flexbox Lab',
     desc: 'Alinhamento em linha e coluna, comportamento de flex-basis, quebras e margin: auto.',
@@ -37,7 +35,6 @@ const pillars: PillarItem[] = [
     badge: `${flexboxEntries.length} tópicos`,
   },
   {
-    index: '02',
     icon: 'grid-lab',
     title: 'Grid Lab',
     desc: 'Colunas responsivas com minmax() e auto-fill, subgrid e áreas com template-areas.',
@@ -47,7 +44,6 @@ const pillars: PillarItem[] = [
     badge: `${gridEntries.length} tópicos`,
   },
   {
-    index: '03',
     icon: 'every-layout',
     title: 'Every Layout Lab',
     desc: '13 primitivas de layout combináveis para construir interfaces flexíveis sem excesso de breakpoints.',
@@ -57,7 +53,6 @@ const pillars: PillarItem[] = [
     badge: `${everyLayoutEntries.length} primitivas`,
   },
   {
-    index: '04',
     icon: 'css-moderno',
     title: 'CSS Moderno',
     desc: 'Nesting nativo, Cascade Layers, :has(), Container Queries, light-dark() e propriedades lógicas.',
@@ -67,7 +62,6 @@ const pillars: PillarItem[] = [
     badge: `${cssModernoEntries.length} tópicos`,
   },
   {
-    index: '05',
     icon: 'container-query',
     title: 'Container Query Lab',
     desc: 'Size queries, style queries e unidades cqi/cqw para componentes que respondem ao próprio espaço.',
@@ -77,7 +71,6 @@ const pillars: PillarItem[] = [
     badge: `${cqEntries.length} tópicos`,
   },
   {
-    index: '06',
     icon: 'components',
     title: 'Component Library',
     desc: 'Botões, modais com <dialog>, abas, accordions e cards com subgrid usando HTML semântico.',
@@ -87,7 +80,6 @@ const pillars: PillarItem[] = [
     badge: `${componentsEntries.length} guias`,
   },
   {
-    index: '07',
     icon: 'snippets',
     title: 'Snippets Library',
     desc: 'Trechos de CSS prontos para copiar: centralização, tipografia fluida e padrões comuns.',
@@ -97,7 +89,6 @@ const pillars: PillarItem[] = [
     badge: `${snippetsEntries.length} receitas`,
   },
   {
-    index: '08',
     icon: 'cheatsheets',
     title: 'Cheatsheets',
     desc: 'Resumos rápidos organizados em tabelas diretas, otimizados para leitura ou impressão em A4.',
@@ -107,7 +98,6 @@ const pillars: PillarItem[] = [
     badge: `${cheatsheetsEntries.length} guias A4`,
   },
   {
-    index: '09',
     icon: 'design-tokens',
     title: 'Design Tokens',
     desc: 'Estrutura de cores com light-dark(), escalas fluidas, espaçamentos e bordas em CSS puro.',
@@ -118,6 +108,8 @@ const pillars: PillarItem[] = [
   },
 ];
 
+const totalGuides = pillars.reduce((sum, p) => sum + p.total, 0);
+
 const sidebarGroups: Array<{
   title: string;
   icon: IconName;
@@ -127,7 +119,7 @@ const sidebarGroups: Array<{
     title: 'Comece aqui',
     icon: 'book-open',
     links: [
-      { label: 'Fundamentos do Flexbox', href: '/flexbox-lab/fundamentals', active: true },
+      { label: 'Fundamentos do Flexbox', href: '/flexbox-lab/fundamentals' },
       { label: 'Fundamentos do Grid', href: '/grid-lab/fundamentals' },
       { label: 'Por onde começar', href: '#trilha' },
     ],
@@ -184,133 +176,192 @@ const faqItems = [
 ---
 
 <BaseLayout title="Documentação & Guia Prático de CSS Moderno">
-  <div class="home-shell">
-    <!-- Left Persistent Docs Sidebar (Elevated Matte Surface, Desktop > 1024px) -->
-    <aside class="home-sidebar" aria-label="Navegação da documentação">
-      <div class="home-sidebar-inner">
-        <div class="home-sidebar-filter-wrap">
-          <UiIcon name="search" size={13} class="home-sidebar-filter-icon" />
-          <input
-            type="search"
-            id="home-sidebar-filter"
-            class="home-sidebar-filter-input"
-            placeholder="Filtrar tópicos..."
-            aria-label="Filtrar tópicos na barra lateral"
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="home-sidebar-top">
-          <a href="/" class="side-link side-link--home active" aria-current="page">Início</a>
-          <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
-          <a href="/projetos" class="side-link">Projetos práticos</a>
-          <a href="/faq" class="side-link">FAQ — CSS na era da IA</a>
-        </div>
-
-        {sidebarGroups.map((group) => (
-          <div class="side-group" data-home-side-group>
-            <div class="side-group-title font-mono">
-              <UiIcon name={group.icon} size={14} />
-              <span>{group.title}</span>
-            </div>
-            <ul class="side-list">
-              {group.links.map((link) => (
-                <li data-home-filter-item data-home-filter-text={`${group.title} ${link.label}`}>
-                  <a href={link.href} class:list={['side-link', { 'side-link--highlight': link.active }]}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+  <div class="home-workbench">
+    <div class="home-shell">
+      <!-- Left Persistent Docs Sidebar (Recessed Base Surface, Desktop > 1024px) -->
+      <aside class="home-sidebar" aria-label="Navegação da documentação">
+        <div class="home-sidebar-inner">
+          <div class="home-sidebar-filter-wrap">
+            <UiIcon name="search" size={13} class="home-sidebar-filter-icon" />
+            <input
+              type="search"
+              id="home-sidebar-filter"
+              class="home-sidebar-filter-input"
+              placeholder="Filtrar tópicos..."
+              aria-label="Filtrar tópicos na barra lateral"
+              autocomplete="off"
+            />
           </div>
-        ))}
 
-        <p id="home-sidebar-empty" class="home-sidebar-empty text-xs text-muted" hidden>
-          Nenhum tópico encontrado.
-        </p>
+          <div class="home-sidebar-top">
+            <a href="/" class="side-link side-link--home active" aria-current="page">
+              <span class="side-active-dot" aria-hidden="true"></span>
+              <span>Início</span>
+            </a>
+            <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
+            <a href="/projetos" class="side-link">Projetos práticos</a>
+            <a href="/faq" class="side-link">FAQ — CSS na era da IA</a>
+          </div>
 
-        <div class="home-sidebar-footer">
-          <button type="button" class="home-sidebar-shortcut font-mono" data-open-search>
-            Atalhos &amp; Busca ⌘K
-          </button>
+          {sidebarGroups.map((group) => (
+            <div class="side-group" data-home-side-group>
+              <div class="side-group-title">
+                <UiIcon name={group.icon} size={14} />
+                <span>{group.title}</span>
+              </div>
+              <ul class="side-list">
+                {group.links.map((link) => (
+                  <li data-home-filter-item data-home-filter-text={`${group.title} ${link.label}`}>
+                    <a href={link.href} class:list={['side-link', { 'side-link--highlight': link.active }]}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <p id="home-sidebar-empty" class="home-sidebar-empty text-xs text-muted" hidden>
+            Nenhum tópico encontrado.
+          </p>
+
+          <div class="home-sidebar-footer">
+            <button type="button" class="home-sidebar-shortcut font-mono" data-open-search>
+              Atalhos &amp; Busca ⌘K
+            </button>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
 
-    <!-- Main Documentation Column -->
-    <div class="home-main stack" style="--stack-space: var(--space-2xl);">
-      <!-- Editorial Docs Hero -->
-      <section class="hero-section stack" style="--stack-space: var(--space-s);">
-        <span class="hero-kicker font-mono">Documentação &amp; Laboratório Interativo</span>
+      <!-- Main Elevated Sheet -->
+      <div class="home-sheet" data-total-guides={totalGuides}>
+        <div class="home-main stack" style="--stack-space: var(--space-xl);">
+          <!-- Compact Dashboard Header -->
+          <section class="dashboard-header stack" style="--stack-space: var(--space-s);">
+            <h1 class="hero-title">
+              Aprenda e consulte CSS moderno no seu ritmo.
+            </h1>
 
-        <h1 class="hero-title">
-          Aprenda e consulte CSS moderno no seu ritmo.
-        </h1>
+            <p class="hero-desc text-muted">
+              {totalGuides} guias diretos com exemplos ao vivo — do básico de Flexbox e Grid até padrões de produção.
+            </p>
 
-        <p class="hero-desc text-lg text-muted">
-          88 guias diretos com exemplos ao vivo — do básico de Flexbox e Grid até padrões de produção.
-        </p>
+            <div class="hero-actions-bar">
+              <a href="/flexbox-lab/fundamentals" class="hero-primary-cta">
+                <span>Começar pelos fundamentos</span>
+                <UiIcon name="arrow-right" size={16} />
+              </a>
 
-        <div class="hero-actions-bar">
-          <a href="/flexbox-lab/fundamentals" class="hero-primary-cta">
-            <span>Começar pelos fundamentos</span>
-            <UiIcon name="arrow-right" size={16} />
-          </a>
+              <button
+                type="button"
+                class="hero-search-bar"
+                data-open-search
+                aria-label="Abrir busca rápida por guias, propriedades e snippets (Atalho: Cmd+K ou Ctrl+K)"
+              >
+                <span class="hero-search-left">
+                  <UiIcon name="search" size={16} class="hero-search-icon" />
+                  <span class="hero-search-placeholder">Buscar :has(), subgrid, flex-basis...</span>
+                </span>
+                <kbd class="hero-search-kbd font-mono">⌘K</kbd>
+              </button>
+            </div>
+          </section>
 
-          <button
-            type="button"
-            class="hero-search-bar"
-            data-open-search
-            aria-label="Abrir busca rápida por guias, propriedades e snippets (Atalho: Cmd+K ou Ctrl+K)"
-          >
-            <span class="hero-search-left">
-              <UiIcon name="search" size={16} class="hero-search-icon" />
-              <span class="hero-search-placeholder">Buscar :has(), subgrid, flex-basis...</span>
-            </span>
-            <kbd class="hero-search-kbd font-mono">⌘K</kbd>
-          </button>
-        </div>
-      </section>
+          <!-- Faixa de Visão Geral (Dados reais do repositório e localStorage) -->
+          <section class="overview-strip" aria-label="Visão geral dos estudos">
+            <div class="overview-grid">
+              <article class="kpi-card">
+                <span class="kpi-label">Guias dominados</span>
+                <strong class="kpi-value">
+                  <span id="stat-mastered-count">0</span><span class="kpi-denom"> / {totalGuides}</span>
+                </strong>
+                <div class="kpi-progress-track" aria-hidden="true">
+                  <div class="kpi-progress-bar" id="stat-mastered-bar" style="inline-size: 0%;"></div>
+                </div>
+                <span class="kpi-note" id="stat-mastered-note">0% concluído</span>
+              </article>
 
-      <!-- Continuar Estudando (Últimos 3 guias em localStorage) -->
-      <section class="recent-section" id="recent-section" style="display: none;">
-        <div class="stack" style="--stack-space: var(--space-s);">
-          <div class="section-header">
-            <div class="stack" style="--stack-space: 0.2rem;">
-              <span class="section-kicker font-mono text-xs text-accent">
-                <UiIcon name="clock" size={13} />
-                <span>Histórico local</span>
-              </span>
+              <article class="kpi-card">
+                <span class="kpi-label">Pilares</span>
+                <strong class="kpi-value">{pillars.length}</strong>
+                <span class="kpi-note">{everyLayoutEntries.length} primitivas · {snippetsEntries.length} snippets</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Guias salvos</span>
+                <strong class="kpi-value" id="stat-bookmarks-count">0</strong>
+                <span class="kpi-note" id="stat-bookmarks-note">Nenhum salvo ainda</span>
+              </article>
+
+              <article class="kpi-card">
+                <span class="kpi-label">Recentes</span>
+                <strong class="kpi-value" id="stat-recent-count">0</strong>
+                <span class="kpi-note" id="stat-recent-note">Nenhum aberto ainda</span>
+              </article>
+            </div>
+          </section>
+
+          <!-- Continuar Estudando (Último guia e progresso real em localStorage) -->
+          <section class="continue-section stack" id="continue-section" style="--stack-space: var(--space-s);">
+            <div class="section-header">
               <h2 class="section-title">Continuar estudando</h2>
+              <span class="continue-progress-label font-mono text-xs text-muted" id="continue-progress-label">
+                0 de {totalGuides} dominados
+              </span>
             </div>
-          </div>
-          <div id="recent-container" class="recent-grid"></div>
-        </div>
-      </section>
+
+            <div class="continue-card" id="continue-card">
+              <div class="continue-empty" id="continue-empty">
+                <div class="continue-empty-copy">
+                  <strong class="continue-card-title">Nenhum guia aberto recentemente</strong>
+                  <p class="continue-card-desc text-sm text-muted">
+                    Abra um guia para retomar de onde parou. Seu histórico e progresso ficam salvos apenas neste navegador.
+                  </p>
+                </div>
+                <a href="/flexbox-lab/fundamentals" class="continue-action-link text-sm font-semibold">
+                  <span>Começar por Fundamentos do Flexbox</span>
+                  <UiIcon name="arrow-right" size={14} />
+                </a>
+              </div>
+
+              <div class="continue-active" id="continue-active" hidden></div>
+
+              <div class="continue-progress-track" aria-hidden="true">
+                <div class="continue-progress-bar" id="continue-progress-bar" style="inline-size: 0%;"></div>
+              </div>
+            </div>
+          </section>
 
       <!-- Favoritos Salvos Localmente -->
-      <section class="bookmarks-section" id="bookmarks-section" style="display: none;">
-        <div class="stack" style="--stack-space: var(--space-s);">
-          <div class="section-header">
-            <div class="stack" style="--stack-space: 0.2rem;">
-              <span class="section-kicker font-mono text-xs text-accent">
-                <UiIcon name="star" size={13} />
-                <span>Salvos localmente</span>
-              </span>
-              <h2 class="section-title">Guias salvos</h2>
+      <section class="bookmarks-section stack" id="bookmarks-section" style="--stack-space: var(--space-s);">
+        <div class="section-header">
+          <h2 class="section-title">Guias salvos</h2>
+          <span class="bookmarks-count-label font-mono text-xs text-muted" id="bookmarks-count-label">
+            0 salvos
+          </span>
+        </div>
+
+        <div class="bookmarks-card">
+          <div class="bookmarks-empty" id="bookmarks-empty">
+            <span class="bookmarks-empty-icon" aria-hidden="true">
+              <UiIcon name="star" size={15} />
+            </span>
+            <div class="bookmarks-empty-copy">
+              <strong class="bookmarks-empty-title">Nenhum guia salvo ainda</strong>
+              <p class="bookmarks-empty-desc text-sm text-muted">
+                Use Favoritos no menu de qualquer guia para fixar referências de consulta rápida neste navegador.
+              </p>
             </div>
           </div>
-          <div id="bookmarks-container" class="cluster" style="--cluster-space: var(--space-2xs);"></div>
+
+          <div id="bookmarks-container" class="bookmarks-list" hidden></div>
         </div>
       </section>
 
-      <!-- Pilares em Cards Hairline (2 Colunas) -->
+      <!-- Pilares em Cards Hairline (Grade 3x3 Desktop) -->
       <section class="pillars-section stack" id="trilha" style="--stack-space: var(--space-m);">
         <div class="section-header">
-          <div class="stack" style="--stack-space: 0.2rem;">
-            <span class="section-kicker font-mono text-xs text-accent">Explorar documentação</span>
-            <h2 class="section-title">Pilares do CSS Lab</h2>
-          </div>
+          <h2 class="section-title">Pilares do CSS Lab</h2>
           <p class="section-subtitle text-sm text-muted">
             Comece pelos fundamentos ou acesse direto um guia de referência.
           </p>
@@ -323,11 +374,14 @@ const faqItems = [
               class="pillar-card"
               data-pillar-prefix={pillar.prefix}
               data-pillar-total={pillar.total}
+              data-pillar-started="false"
             >
               <div class="pillar-top">
-                <UiIcon name={pillar.icon} size={18} class="pillar-icon" />
-                <span class="pillar-meta font-mono text-xs" data-pillar-meta>
-                  {pillar.index} · {pillar.badge}
+                <span class="pillar-icon-box" aria-hidden="true">
+                  <UiIcon name={pillar.icon} size={16} />
+                </span>
+                <span class="pillar-meta font-mono text-xs">
+                  {pillar.badge}
                 </span>
               </div>
 
@@ -339,8 +393,14 @@ const faqItems = [
                 <p class="pillar-desc text-sm text-muted">{pillar.desc}</p>
               </div>
 
-              <div class="pillar-progress-track" data-pillar-progress-track style="display: none;">
-                <div class="pillar-progress-bar" data-pillar-progress-bar></div>
+              <div class="pillar-footer">
+                <div class="pillar-progress-meta font-mono text-xs">
+                  <span class="pillar-progress-text" data-pillar-progress-text>0/{pillar.total} dominados</span>
+                  <span class="pillar-progress-pct" data-pillar-progress-pct>0%</span>
+                </div>
+                <div class="pillar-progress-track" aria-hidden="true">
+                  <div class="pillar-progress-bar" data-pillar-progress-bar style="inline-size: 0%;"></div>
+                </div>
               </div>
             </a>
           ))}
@@ -348,17 +408,21 @@ const faqItems = [
       </section>
 
       <!-- Teste Rápido Interativo (@container ao vivo) -->
-      <section aria-label="Teste rápido de CSS" class="stack" style="--stack-space: var(--space-s);">
+      <section class="lab-demo-section stack" id="lab-demo" style="--stack-space: var(--space-s);">
+        <div class="section-header">
+          <h2 class="section-title">Laboratório @container</h2>
+          <a href="/container-query-lab" class="section-all-link text-sm font-medium">
+            <span>Ver guia de Container Queries</span>
+            <UiIcon name="arrow-right" size={14} />
+          </a>
+        </div>
         <HeroLabDemo />
       </section>
 
       <!-- Perguntas Frequentes (Accordions Nativos <details>) -->
       <section class="faq-section stack" id="faq" style="--stack-space: var(--space-s);">
         <div class="section-header">
-          <div class="stack" style="--stack-space: 0.2rem;">
-            <span class="section-kicker font-mono text-xs text-accent">Dúvidas comuns</span>
-            <h2 class="section-title">Perguntas frequentes</h2>
-          </div>
+          <h2 class="section-title">Perguntas frequentes</h2>
           <a href="/faq" class="section-all-link text-sm font-medium">
             <span>Ver FAQ completo (CSS na era da IA)</span>
             <UiIcon name="arrow-right" size={14} />
@@ -383,10 +447,7 @@ const faqItems = [
       <!-- As 13 Primitivas (Lista Hairline) -->
       <section class="primitives-section stack" style="--stack-space: var(--space-m);">
         <div class="section-header">
-          <div class="stack" style="--stack-space: 0.2rem;">
-            <span class="section-kicker font-mono text-xs text-accent">Every Layout</span>
-            <h2 class="section-title">As 13 Primitivas de Layout</h2>
-          </div>
+          <h2 class="section-title">As 13 Primitivas de Layout</h2>
           <a href="/every-layout" class="section-all-link text-sm font-medium">
             <span>Ver visão geral</span>
             <UiIcon name="arrow-right" size={14} />
@@ -407,8 +468,10 @@ const faqItems = [
               </div>
             </a>
           ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </div>
   </div>
 </BaseLayout>
@@ -455,53 +518,199 @@ const faqItems = [
     }
   }
 
-  function renderRecent(): void {
+  function getBookmarks(): BookmarkItem[] {
+    try {
+      const raw = localStorage.getItem('css-lab-bookmarks');
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(isValidBookmark) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function getRecentItems(): RecentItem[] {
     try {
       const rawRecent = localStorage.getItem('css-lab-recent');
-      const section = document.getElementById('recent-section');
-      const container = document.getElementById('recent-container');
-      if (!section || !container) return;
-
       const parsedRecent: unknown = rawRecent ? JSON.parse(rawRecent) : [];
-      const items = Array.isArray(parsedRecent) ? parsedRecent.filter(isValidRecent).slice(0, 3) : [];
+      return Array.isArray(parsedRecent) ? parsedRecent.filter(isValidRecent) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function getTotalGuides(): number {
+    const sheet = document.querySelector<HTMLElement>('.home-sheet[data-total-guides]');
+    const parsed = Number(sheet?.dataset.totalGuides || '88');
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 88;
+  }
+
+  function createArrowIcon(): SVGSVGElement {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'ui-icon');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.75');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', '5');
+    line.setAttribute('y1', '12');
+    line.setAttribute('x2', '19');
+    line.setAttribute('y2', '12');
+
+    const polyline = document.createElementNS(svgNS, 'polyline');
+    polyline.setAttribute('points', '12 5 19 12 12 19');
+
+    svg.append(line, polyline);
+    return svg;
+  }
+
+  function renderDashboardOverview(): void {
+    const totalGuides = getTotalGuides();
+    const masteredUrls = getMasteredUrls();
+    const bookmarks = getBookmarks();
+    const recent = getRecentItems();
+
+    const masteredCount = Math.min(masteredUrls.length, totalGuides);
+    const pct = totalGuides > 0 ? Math.round((masteredCount / totalGuides) * 100) : 0;
+
+    const masteredCountEl = document.getElementById('stat-mastered-count');
+    const masteredBarEl = document.getElementById('stat-mastered-bar');
+    const masteredNoteEl = document.getElementById('stat-mastered-note');
+    if (masteredCountEl) masteredCountEl.textContent = String(masteredCount);
+    if (masteredBarEl) masteredBarEl.style.inlineSize = `${pct}%`;
+    if (masteredNoteEl) {
+      masteredNoteEl.textContent = masteredCount > 0 ? `${pct}% concluído` : 'Nenhum marcado ainda';
+    }
+
+    const bookmarksCountEl = document.getElementById('stat-bookmarks-count');
+    const bookmarksNoteEl = document.getElementById('stat-bookmarks-note');
+    if (bookmarksCountEl) bookmarksCountEl.textContent = String(bookmarks.length);
+    if (bookmarksNoteEl) {
+      bookmarksNoteEl.textContent =
+        bookmarks.length === 0
+          ? 'Nenhum salvo ainda'
+          : bookmarks.length === 1
+            ? '1 guia marcado'
+            : `${bookmarks.length} guias marcados`;
+    }
+
+    const recentCountEl = document.getElementById('stat-recent-count');
+    const recentNoteEl = document.getElementById('stat-recent-note');
+    const recentVisible = recent.slice(0, 3);
+    if (recentCountEl) recentCountEl.textContent = String(recentVisible.length);
+    if (recentNoteEl) {
+      recentNoteEl.textContent =
+        recentVisible.length === 0 ? 'Nenhum aberto ainda' : `Último: ${recentVisible[0].section}`;
+    }
+
+    const progressLabelEl = document.getElementById('continue-progress-label');
+    const progressBarEl = document.getElementById('continue-progress-bar');
+    if (progressLabelEl) {
+      progressLabelEl.textContent = `${masteredCount} de ${totalGuides} dominados · ${pct}%`;
+    }
+    if (progressBarEl) {
+      progressBarEl.style.inlineSize = `${pct}%`;
+    }
+  }
+
+  function renderRecent(): void {
+    try {
+      const emptyBox = document.getElementById('continue-empty');
+      const activeBox = document.getElementById('continue-active');
+      if (!emptyBox || !activeBox) return;
+
+      const items = getRecentItems().slice(0, 3);
       const masteredUrls = new Set(getMasteredUrls());
 
       if (items.length === 0) {
-        section.style.display = 'none';
-        container.replaceChildren();
+        emptyBox.hidden = false;
+        activeBox.hidden = true;
+        activeBox.replaceChildren();
         return;
       }
 
-      section.style.display = 'block';
-      const cards = items.map((item) => {
-        const link = document.createElement('a');
-        link.href = item.url;
-        link.className = 'recent-card';
+      emptyBox.hidden = true;
+      activeBox.hidden = false;
 
-        const top = document.createElement('div');
-        top.className = 'recent-top';
+      const latest = items[0];
+      const primaryRow = document.createElement('div');
+      primaryRow.className = 'continue-primary';
 
-        const sec = document.createElement('span');
-        sec.className = 'recent-section-tag font-mono text-xs';
-        sec.textContent = item.section;
-        top.append(sec);
+      const info = document.createElement('div');
+      info.className = 'continue-info';
 
-        if (masteredUrls.has(item.url)) {
-          const pill = document.createElement('span');
-          pill.className = 'recent-mastered-pill font-mono text-xs';
-          pill.textContent = 'Dominado';
-          top.append(pill);
+      const metaRow = document.createElement('div');
+      metaRow.className = 'continue-meta';
+
+      const secTag = document.createElement('span');
+      secTag.className = 'recent-section-tag font-mono text-xs';
+      secTag.textContent = latest.section;
+      metaRow.append(secTag);
+
+      if (masteredUrls.has(latest.url)) {
+        const pill = document.createElement('span');
+        pill.className = 'recent-mastered-pill font-mono text-xs';
+        pill.textContent = 'Dominado';
+        metaRow.append(pill);
+      }
+
+      const titleEl = document.createElement('strong');
+      titleEl.className = 'continue-card-title';
+      titleEl.textContent = latest.title;
+
+      info.append(metaRow, titleEl);
+
+      const resumeLink = document.createElement('a');
+      resumeLink.href = latest.url;
+      resumeLink.className = 'continue-action-link text-sm font-semibold';
+      const resumeText = document.createElement('span');
+      resumeText.textContent = 'Retomar guia';
+      resumeLink.append(resumeText, createArrowIcon());
+
+      primaryRow.append(info, resumeLink);
+
+      const nodes: HTMLElement[] = [primaryRow];
+      const previous = items.slice(1, 3);
+      if (previous.length > 0) {
+        const secondaryWrap = document.createElement('div');
+        secondaryWrap.className = 'continue-secondary';
+
+        const secondaryLabel = document.createElement('span');
+        secondaryLabel.className = 'continue-secondary-label text-xs text-muted';
+        secondaryLabel.textContent = 'Recentes anteriores';
+
+        const secondaryList = document.createElement('div');
+        secondaryList.className = 'continue-secondary-links';
+
+        for (const item of previous) {
+          const chip = document.createElement('a');
+          chip.href = item.url;
+          chip.className = 'continue-secondary-link';
+
+          const chipSection = document.createElement('span');
+          chipSection.className = 'continue-secondary-section font-mono text-xs';
+          chipSection.textContent = item.section;
+
+          const chipTitle = document.createElement('span');
+          chipTitle.className = 'continue-secondary-title text-sm';
+          chipTitle.textContent = item.title;
+
+          chip.append(chipSection, chipTitle);
+          secondaryList.append(chip);
         }
 
-        const titleEl = document.createElement('strong');
-        titleEl.className = 'recent-title';
-        titleEl.textContent = item.title;
+        secondaryWrap.append(secondaryLabel, secondaryList);
+        nodes.push(secondaryWrap);
+      }
 
-        link.append(top, titleEl);
-        return link;
-      });
-
-      container.replaceChildren(...cards);
+      activeBox.replaceChildren(...nodes);
     } catch {
       // Ignora JSON inválido ou bloqueio de storage
     }
@@ -509,21 +718,31 @@ const faqItems = [
 
   function renderBookmarks(): void {
     try {
-      const raw = localStorage.getItem('css-lab-bookmarks');
-      const section = document.getElementById('bookmarks-section');
+      const emptyBox = document.getElementById('bookmarks-empty');
       const container = document.getElementById('bookmarks-container');
-      if (!section || !container) return;
+      const countLabel = document.getElementById('bookmarks-count-label');
+      if (!emptyBox || !container) return;
 
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      const items = Array.isArray(parsed) ? parsed.filter(isValidBookmark) : [];
+      const items = getBookmarks();
+
+      if (countLabel) {
+        countLabel.textContent =
+          items.length === 0
+            ? '0 salvos'
+            : items.length === 1
+              ? '1 salvo'
+              : `${items.length} salvos`;
+      }
 
       if (items.length === 0) {
-        section.style.display = 'none';
+        emptyBox.hidden = false;
+        container.hidden = true;
         container.replaceChildren();
         return;
       }
 
-      section.style.display = 'block';
+      emptyBox.hidden = true;
+      container.hidden = false;
       const chips = items.map((item) => {
         const link = document.createElement('a');
         link.href = item.url;
@@ -548,29 +767,32 @@ const faqItems = [
 
   function renderPillarProgress(): void {
     const masteredUrls = getMasteredUrls();
-    if (masteredUrls.length === 0) return;
 
     document.querySelectorAll<HTMLElement>('.pillar-card[data-pillar-prefix]').forEach((card) => {
       const prefix = card.dataset.pillarPrefix || '';
       const total = Number(card.dataset.pillarTotal || '0');
       if (!prefix || total <= 0) return;
 
-      const done = masteredUrls.filter((u) => u.startsWith(prefix)).length;
-      const track = card.querySelector<HTMLElement>('[data-pillar-progress-track]');
-      const bar = card.querySelector<HTMLElement>('[data-pillar-progress-bar]');
-      const meta = card.querySelector<HTMLElement>('[data-pillar-meta]');
-      if (!track || !bar || !meta) return;
+      const done = Math.min(total, masteredUrls.filter((u) => u.startsWith(prefix)).length);
+      const pct = Math.min(100, Math.round((done / total) * 100));
 
-      if (done > 0) {
-        const pct = Math.min(100, Math.round((done / total) * 100));
-        track.style.display = 'block';
+      const bar = card.querySelector<HTMLElement>('[data-pillar-progress-bar]');
+      const progressText = card.querySelector<HTMLElement>('[data-pillar-progress-text]');
+      const progressPct = card.querySelector<HTMLElement>('[data-pillar-progress-pct]');
+
+      if (bar) {
         bar.style.inlineSize = `${pct}%`;
-        const idxPrefix = meta.textContent?.split('·')[0]?.trim() || '';
-        meta.textContent = `${idxPrefix} · ${done}/${total} dominados`;
-        meta.classList.add('text-accent');
-      } else {
-        track.style.display = 'none';
       }
+      if (progressText) {
+        progressText.textContent = `${done}/${total} dominados`;
+        progressText.classList.toggle('is-active', done > 0);
+      }
+      if (progressPct) {
+        progressPct.textContent = `${pct}%`;
+        progressPct.classList.toggle('is-active', done > 0);
+      }
+
+      card.dataset.pillarStarted = done > 0 ? 'true' : 'false';
     });
   }
 
@@ -610,6 +832,7 @@ const faqItems = [
   }
 
   function syncHomeLocalMemory(): void {
+    renderDashboardOverview();
     renderRecent();
     renderBookmarks();
     renderPillarProgress();
@@ -621,21 +844,25 @@ const faqItems = [
 </script>
 
 <style>
-  /* ─── 2-Pane Super Notes Shell (1440px + Elevated Sidebar) ── */
+  /* ─── Dashboard Workbench Shell & Elevated Sheet ───── */
+  .home-workbench {
+    background-color: var(--color-shell-bg);
+  }
+
   .home-shell {
     max-inline-size: 1440px;
     margin-inline: auto;
     display: flex;
     align-items: stretch;
     gap: 0;
+    padding: var(--space-s) var(--space-s) var(--space-l);
   }
 
   .home-sidebar {
     inline-size: 17.5rem;
     flex-shrink: 0;
-    background-color: var(--color-surface-sidebar);
-    border-inline-end: 1px solid var(--color-border);
-    padding: var(--space-m) 0.9rem;
+    background-color: transparent;
+    padding: var(--space-xs) var(--space-s) var(--space-m) var(--space-2xs);
     position: sticky;
     inset-block-start: 6.5rem;
     block-size: calc(100dvh - 6.5rem);
@@ -733,11 +960,9 @@ const faqItems = [
     align-items: center;
     gap: 0.45rem;
     padding-inline: 0.6rem;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-fg-muted);
   }
 
   .side-list {
@@ -752,6 +977,7 @@ const faqItems = [
   .side-link {
     display: flex;
     align-items: center;
+    gap: 0.5rem;
     padding: 0.42rem 0.65rem;
     border-radius: 8px;
     font-size: 13.5px;
@@ -761,6 +987,14 @@ const faqItems = [
     transition: color var(--duration-fast) var(--ease-out),
                 background-color var(--duration-fast) var(--ease-out),
                 border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .side-active-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent);
+    flex-shrink: 0;
   }
 
   .side-link.active,
@@ -779,20 +1013,33 @@ const faqItems = [
     }
   }
 
-  .home-main {
+  .home-sheet {
     flex: 1 1 0%;
-    max-inline-size: 56rem;
+    min-inline-size: 0;
+    background-color: var(--color-sheet-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+  }
+
+  .home-main {
+    max-inline-size: 58rem;
     min-inline-size: 0;
     margin-inline: auto;
-    padding: var(--space-xl) var(--space-xl) var(--space-3xl);
+    padding: var(--space-l) var(--space-l) var(--space-2xl);
   }
 
   @media (max-width: 1024px) {
     .home-shell {
       display: block;
+      padding: 0;
     }
     .home-sidebar {
       display: none;
+    }
+    .home-sheet {
+      border-radius: 0;
+      border-inline: none;
+      border-block-start: none;
     }
     .home-main {
       max-inline-size: 100%;
@@ -800,34 +1047,27 @@ const faqItems = [
     }
   }
 
-  /* ─── Editorial Docs Hero (Left-aligned) ───────────── */
-  .hero-section {
+  /* ─── Compact Dashboard Header ─────────────────────── */
+  .dashboard-header {
     align-items: flex-start;
     text-align: start;
   }
 
-  .hero-kicker {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-accent);
-  }
-
   .hero-title {
-    font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.5rem);
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.14;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
     margin: 0;
-    max-inline-size: 26ch;
+    max-inline-size: 30ch;
     color: var(--color-text-strong);
   }
 
   .hero-desc {
-    max-inline-size: 58ch;
+    max-inline-size: 62ch;
     margin: 0;
-    line-height: 1.6;
+    font-size: var(--step-0);
+    line-height: 1.55;
   }
 
   .hero-actions-bar {
@@ -930,22 +1170,20 @@ const faqItems = [
   }
 
   /* ─── Section Headers ──────────────────────────────── */
+  #continue-section,
+  #bookmarks-section,
+  #trilha,
+  #lab-demo,
+  #faq {
+    scroll-margin-block-start: 7.5rem;
+  }
+
   .section-header {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-xs);
-  }
-
-  .section-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .section-title {
@@ -975,42 +1213,261 @@ const faqItems = [
     }
   }
 
-  /* ─── Recents & Bookmarks ──────────────────────────── */
-  .recent-grid {
+  /* ─── Overview Strip (4 Real KPIs) & Continue Card ─── */
+  .overview-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .kpi-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    padding: 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-inline-size: 0;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-fg-muted);
+  }
+
+  .kpi-value {
+    font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-strong);
+  }
+
+  .kpi-denom {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-fg-muted);
+  }
+
+  .kpi-progress-track,
+  .continue-progress-track {
+    block-size: 4px;
+    inline-size: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-inset);
+    overflow: hidden;
+  }
+
+  .kpi-progress-bar,
+  .continue-progress-bar {
+    block-size: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent);
+    transition: inline-size var(--duration-normal) var(--ease-out);
+  }
+
+  .kpi-note {
+    margin-block-start: auto;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--color-fg-muted);
+  }
+
+  .continue-progress-label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .continue-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-s);
   }
 
-  :global(.recent-card) {
+  .continue-empty,
+  :global(.continue-primary) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .continue-empty[hidden],
+  .continue-active[hidden] {
+    display: none;
+  }
+
+  .continue-empty-copy,
+  :global(.continue-info) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+
+  :global(.continue-meta) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  :global(.continue-card-title) {
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    line-height: 1.3;
+  }
+
+  .continue-card-desc {
+    margin: 0;
+    line-height: 1.5;
+    max-inline-size: 56ch;
+  }
+
+  :global(.continue-action-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(.continue-action-link:hover) {
+      color: var(--color-accent-hover);
+      text-decoration: none;
+    }
+  }
+
+  .continue-active {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  :global(.continue-secondary) {
+    padding-block-start: var(--space-xs);
+    border-block-start: 1px solid var(--color-border-subtle);
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    padding: var(--space-s);
-    border-radius: var(--radius-m);
-    background-color: transparent;
+  }
+
+  :global(.continue-secondary-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  :global(.continue-secondary-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-s);
     border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
     text-decoration: none;
     color: inherit;
+    max-inline-size: 100%;
     transition: border-color var(--duration-fast) var(--ease-out),
                 background-color var(--duration-fast) var(--ease-out);
   }
 
+  :global(.continue-secondary-section) {
+    color: var(--color-fg-muted);
+    white-space: nowrap;
+  }
+
+  :global(.continue-secondary-title) {
+    color: var(--color-text-strong);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    :global(.recent-card:hover) {
+    :global(.continue-secondary-link:hover) {
       border-color: var(--color-border-hover);
-      background-color: var(--color-bg-surface);
+      background-color: var(--color-bg-hover);
       text-decoration: none;
-    }
-    :global(.recent-card:hover .recent-title) {
-      color: var(--color-accent);
     }
   }
 
-  :global(.recent-top) {
+  @media (max-width: 860px) {
+    .overview-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ─── Bookmarks ────────────────────────────────────── */
+  .bookmarks-count-label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bookmarks-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    padding: 1.15rem 1.25rem;
+  }
+
+  .bookmarks-empty {
     display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+  }
+
+  .bookmarks-empty[hidden],
+  .bookmarks-list[hidden] {
+    display: none;
+  }
+
+  .bookmarks-empty-icon {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border-subtle);
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    color: var(--color-fg-muted);
+    flex-shrink: 0;
+  }
+
+  .bookmarks-empty-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-inline-size: 0;
+  }
+
+  .bookmarks-empty-title {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    line-height: 1.35;
+  }
+
+  .bookmarks-empty-desc {
+    margin: 0;
+    line-height: 1.5;
+    max-inline-size: 60ch;
+  }
+
+  .bookmarks-list {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2xs);
   }
 
@@ -1026,25 +1483,18 @@ const faqItems = [
     font-weight: 600;
   }
 
-  :global(.recent-title) {
-    font-size: var(--step-0);
-    font-weight: 600;
-    color: var(--color-text-strong);
-    line-height: 1.3;
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
   :global(.bookmark-chip) {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.38rem 0.8rem;
-    border-radius: var(--radius-full);
-    background-color: transparent;
+    padding: 0.38rem 0.78rem;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg);
     border: 1px solid var(--color-border);
-    color: var(--color-fg);
+    color: var(--color-text-strong);
     text-decoration: none;
     font-size: var(--step--1);
+    font-weight: 500;
     transition: border-color var(--duration-fast) var(--ease-out),
                 color var(--duration-fast) var(--ease-out),
                 background-color var(--duration-fast) var(--ease-out);
@@ -1053,7 +1503,7 @@ const faqItems = [
   @media (hover: hover) and (pointer: fine) {
     :global(.bookmark-chip:hover) {
       border-color: var(--color-accent);
-      background-color: var(--color-bg-surface);
+      background-color: var(--color-bg-hover);
       color: var(--color-accent);
       text-decoration: none;
     }
@@ -1067,39 +1517,65 @@ const faqItems = [
     flex-shrink: 0;
   }
 
-  /* ─── 2-Column Hairline Pillar Cards ────────────────── */
+  /* ─── 3x3 Hairline Pillar Cards ────────────────────── */
   .pillars-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-s);
   }
 
   .pillar-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding: 1.25rem;
-    min-block-size: 148px;
+    gap: 0.85rem;
+    padding: 1.15rem;
     border-radius: var(--radius-l);
-    background-color: transparent;
+    background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     text-decoration: none;
     color: inherit;
+    min-inline-size: 0;
     transition: border-color var(--duration-fast) var(--ease-out),
                 background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .pillar-icon-box {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-fg-muted);
+    flex-shrink: 0;
+    transition: color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .pillar-card[data-pillar-started='true'] .pillar-icon-box {
+    color: var(--color-accent);
+    background-color: var(--color-accent-muted);
+    border-color: transparent;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .pillar-card:hover {
       border-color: var(--color-border-hover);
-      background-color: var(--color-bg-surface);
+      background-color: var(--color-surface-hover);
       text-decoration: none;
+    }
+    .pillar-card:hover .pillar-icon-box {
+      color: var(--color-accent);
+      background-color: var(--color-accent-muted);
+      border-color: transparent;
     }
     .pillar-card:hover .pillar-title {
       color: var(--color-accent);
     }
-    .pillar-card:hover .pillar-arrow {
+    .pillar-card:hover :global(.pillar-arrow) {
       opacity: 1;
       transform: translateX(2px);
     }
@@ -1112,16 +1588,13 @@ const faqItems = [
     gap: var(--space-xs);
   }
 
-  :global(.pillar-icon) {
-    color: var(--color-accent);
-  }
-
   .pillar-meta {
     color: var(--color-fg-muted);
     font-variant-numeric: tabular-nums;
   }
 
   .pillar-content {
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -1138,9 +1611,10 @@ const faqItems = [
     transition: color var(--duration-fast) var(--ease-out);
   }
 
-  .pillar-arrow {
+  :global(.pillar-arrow) {
     opacity: 0;
     transform: translateX(-4px);
+    flex-shrink: 0;
     transition: opacity var(--duration-fast) var(--ease-out),
                 transform var(--duration-fast) var(--ease-out);
   }
@@ -1151,8 +1625,31 @@ const faqItems = [
     line-height: 1.5;
   }
 
+  .pillar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  .pillar-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+  }
+
+  .pillar-progress-text.is-active,
+  .pillar-progress-pct.is-active {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
   .pillar-progress-track {
-    block-size: 2px;
+    block-size: 4px;
     inline-size: 100%;
     border-radius: var(--radius-full);
     background-color: var(--color-bg-inset);
@@ -1163,6 +1660,7 @@ const faqItems = [
     block-size: 100%;
     border-radius: var(--radius-full);
     background-color: var(--color-accent);
+    transition: inline-size var(--duration-normal) var(--ease-out);
   }
 
   /* ─── FAQ Accordions (<details>) ───────────────────── */
@@ -1175,14 +1673,21 @@ const faqItems = [
   .faq-item {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-m);
-    background-color: transparent;
+    background-color: var(--color-surface);
     transition: border-color var(--duration-fast) var(--ease-out),
                 background-color var(--duration-fast) var(--ease-out);
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .faq-item:hover {
+      border-color: var(--color-border-hover);
+      background-color: var(--color-surface-hover);
+    }
+  }
+
   .faq-item[open] {
     border-color: var(--color-border-hover);
-    background-color: var(--color-bg-surface);
+    background-color: var(--color-surface);
   }
 
   .faq-summary {
@@ -1224,7 +1729,7 @@ const faqItems = [
     display: flex;
     flex-direction: column;
     border-radius: var(--radius-l);
-    background-color: transparent;
+    background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     overflow: hidden;
   }
@@ -1247,14 +1752,14 @@ const faqItems = [
 
   @media (hover: hover) and (pointer: fine) {
     .primitive-row:hover {
-      background-color: var(--color-bg-surface);
+      background-color: var(--color-surface-hover);
       text-decoration: none;
     }
     .primitive-row:hover .primitive-name,
-    .primitive-row:hover .primitive-arrow {
+    .primitive-row:hover :global(.primitive-arrow) {
       color: var(--color-accent);
     }
-    .primitive-row:hover .primitive-arrow {
+    .primitive-row:hover :global(.primitive-arrow) {
       transform: translateX(3px);
     }
   }
@@ -1288,7 +1793,7 @@ const faqItems = [
     text-transform: capitalize;
   }
 
-  .primitive-arrow {
+  :global(.primitive-arrow) {
     color: var(--color-fg-muted);
     transition: transform var(--duration-fast) var(--ease-out),
                 color var(--duration-fast) var(--ease-out);
@@ -1296,6 +1801,9 @@ const faqItems = [
 
   /* ─── Responsividade ───────────────────────────────── */
   @media (max-width: 860px) {
+    .pillars-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .primitive-row {
       grid-template-columns: 2.5rem 1fr auto;
       gap: var(--space-xs);
@@ -1313,7 +1821,7 @@ const faqItems = [
     .pillars-grid {
       grid-template-columns: 1fr;
     }
-    .pillar-arrow {
+    :global(.pillar-arrow) {
       opacity: 0.6;
       transform: none;
     }

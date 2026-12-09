@@ -1,6 +1,6 @@
 ---
 // Theme Toggle component adhering to modern-web-guidance
-// Centralizes light/dark/system cycling, Shift+T shortcut, and View Transitions persistence
+// Centralizes strict light/dark toggling (light default), Shift+T shortcut, and View Transitions persistence
 import UiIcon from './UiIcon.astro';
 ---
 
@@ -8,7 +8,7 @@ import UiIcon from './UiIcon.astro';
   type="button"
   id="theme-toggle-btn"
   class="theme-toggle"
-  aria-label="Alternar tema de cor (Sistema / Claro / Escuro)"
+  aria-label="Alternar entre tema claro e escuro"
 >
   <span class="theme-icon-light" aria-hidden="true"><UiIcon name="sun" size={16} /></span>
   <span class="theme-icon-dark" aria-hidden="true"><UiIcon name="moon" size={16} /></span>
@@ -17,31 +17,32 @@ import UiIcon from './UiIcon.astro';
 <script>
   const THEME_STORAGE_KEY = 'css-lab-theme';
 
+  function setTheme(theme: 'light' | 'dark'): void {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) {
+      meta.content = theme;
+    }
+    if (themeMeta) {
+      themeMeta.content = theme === 'dark' ? '#141619' : '#fcfcfb';
+    }
+  }
+
   function applyStoredTheme(): void {
     try {
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-      if (!meta) return;
-      if (stored === 'light' || stored === 'dark') {
-        meta.content = stored;
-      } else {
-        meta.content = 'light dark';
-      }
+      setTheme(stored === 'dark' ? 'dark' : 'light');
     } catch {
-      // Storage indisponível
+      setTheme('light');
     }
   }
 
   function cycleTheme(): void {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-    if (!meta) return;
-
-    const current = meta.content;
-    const systemIsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isCurrentlyDark = current === 'dark' || (current === 'light dark' && systemIsDark);
+    const isCurrentlyDark = meta?.content === 'dark';
 
     const nextTheme: 'light' | 'dark' = isCurrentlyDark ? 'light' : 'dark';
-    meta.content = nextTheme;
+    setTheme(nextTheme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
@@ -116,22 +117,5 @@ import UiIcon from './UiIcon.astro';
   }
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-dark {
     display: inline-block;
-  }
-
-  /* Default behavior (light dark) */
-  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-light {
-    display: none;
-  }
-  :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-dark {
-    display: inline-block;
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-light {
-      display: inline-block;
-    }
-    :root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-icon-dark {
-      display: none;
-    }
   }
 </style>
