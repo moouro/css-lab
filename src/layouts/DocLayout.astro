@@ -13,6 +13,7 @@ export interface Props {
   headings?: Array<{ depth: number; slug: string; text: string }>;
   tags?: string[];
   difficulty?: string;
+  tocTitle?: string;
 }
 
 const {
@@ -23,12 +24,14 @@ const {
   items = [],
   headings = [],
   tags = [],
-  difficulty
+  difficulty,
+  tocTitle,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
 const normalizedCurrent = currentPath.replace(/\/+$/, '') || '/';
 const slugBase = collectionSlug ?? collectionName.toLowerCase().replace(/\s+/g, '-');
+const resolvedTocTitle = tocTitle ?? (slugBase === 'cheatsheets' ? 'Seções da folha' : 'Nesta página');
 
 // Sequential pagination logic (Next / Previous article)
 const currentIndex = items.findIndex((item) => {
@@ -133,7 +136,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
           )}
           <div class="sidebar-utils">
             <a href="/projetos" class="sidebar-util-link">Projetos</a>
-            <a href="/faq" class="sidebar-util-link">FAQ</a>
+            <a href="/faq" class="sidebar-util-link">Perguntas frequentes</a>
             <button type="button" class="sidebar-util-btn font-mono" data-open-search>Atalhos ⌘K</button>
           </div>
         </div>
@@ -233,6 +236,19 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
             <hr class="doc-divider" />
 
+            <!-- Ação de conclusão no fim da leitura -->
+            <section class="doc-completion-bar" aria-label="Conclusão do guia" data-pagefind-ignore>
+              <p class="doc-completion-label">Concluiu este guia?</p>
+              <div class="doc-completion-actions">
+                <MasteryButton
+                  url={normalizedCurrent}
+                  label="Marcar como dominado"
+                  masteredLabel="Marcado como dominado"
+                />
+                <BookmarkButton title={title} url={normalizedCurrent} />
+              </div>
+            </section>
+
             <!-- Paginação Sequencial: Anterior & Próximo -->
             <nav class="doc-pagination-nav" aria-label="Navegação sequencial de leitura" data-pagefind-ignore>
               <div class="pagination-grid">
@@ -308,12 +324,12 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
             </nav>
           </article>
 
-          <!-- Floating TOC (Wide screens > 1280px) -->
+          <!-- Sticky TOC (visible >= 1181px) -->
           {headings.length > 0 && (
             <aside class="doc-toc">
               <div class="toc-sticky stack" style="--stack-space: var(--space-xs);">
-                <span class="toc-heading font-mono text-xs text-muted">Nesta página</span>
-                <nav class="toc-nav" aria-label="Sumário da página">
+                <span class="toc-heading text-xs text-muted">{resolvedTocTitle}</span>
+                <nav class="toc-nav" aria-label={resolvedTocTitle}>
                   <ul class="toc-list">
                     {headings.filter(h => h.depth <= 3).map((h) => (
                       <li class="toc-item" data-depth={h.depth}>
@@ -650,6 +666,22 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     });
 
     document.addEventListener('astro:page-load', handleDocPageLoad);
+    window.addEventListener('css-lab:memory-updated', syncPopoverLabels);
+    document.addEventListener(
+      'toggle',
+      (e) => {
+        const popover = e.target as HTMLElement | null;
+        if (!popover || popover.id !== 'doc-actions-popover') return;
+        const toggleEvent = e as ToggleEvent;
+        if (toggleEvent.newState === 'closed') {
+          const trigger = document.getElementById('doc-actions-trigger');
+          if (trigger && document.activeElement === document.body) {
+            trigger.focus();
+          }
+        }
+      },
+      true
+    );
     document.addEventListener('astro:before-swap', () => {
       cleanupTocSpy?.();
       cleanupTocSpy = null;
@@ -665,8 +697,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     max-inline-size: 1440px;
     margin-inline: auto;
     display: grid;
-    grid-template-columns: 17.5rem minmax(0, 1fr);
-    min-block-size: calc(100dvh - 6.5rem);
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    min-block-size: 100dvh;
     min-inline-size: 0;
   }
 
@@ -687,8 +719,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
 
   .desktop-sidebar-sticky {
     position: sticky;
-    inset-block-start: 6.5rem;
-    block-size: calc(100dvh - 6.5rem);
+    inset-block-start: 0;
+    block-size: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1124,29 +1156,46 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   }
 
   .doc-canvas-inner {
-    padding: var(--space-l) var(--space-xl) var(--space-2xl);
+    padding: var(--space-l) var(--space-m) var(--space-2xl);
     min-inline-size: 0;
   }
 
   .doc-content-wrapper {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 13.5rem;
-    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 1fr) 11.5rem;
+    gap: var(--space-m);
     min-inline-size: 0;
-    max-inline-size: 1080px;
+    max-inline-size: 1040px;
     margin-inline: auto;
   }
 
   .doc-article {
     min-inline-size: 0;
-    max-inline-size: 100%;
+    max-inline-size: 46rem;
+    inline-size: 100%;
   }
 
-  /* 2 pure panes on laptops <= 1280px (TOC only on wide screens > 1280px) */
-  @media (max-width: 1280px) {
+  /* Keep reading column & Playground comfortable on 1280px laptops with 3 panes */
+  @media (min-width: 1025px) and (max-width: 1380px) {
+    .doc-workspace {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .doc-canvas-inner {
+      padding-inline: var(--space-s);
+    }
+
+    .doc-content-wrapper {
+      grid-template-columns: minmax(0, 1fr) 10.5rem;
+      gap: var(--space-s);
+    }
+  }
+
+  /* Collapse right TOC below 1180px so 1280px laptops keep sticky TOC visible */
+  @media (max-width: 1180px) {
     .doc-content-wrapper {
       grid-template-columns: minmax(0, 1fr);
-      max-inline-size: 48rem;
+      max-inline-size: 46rem;
     }
     .doc-toc {
       display: none;
@@ -1227,19 +1276,18 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     background-color: var(--color-bg-inset);
   }
 
-  /* Wide-screen Right TOC (> 1280px) */
+  /* Sticky Right TOC (>= 1181px) */
   .toc-sticky {
     position: sticky;
-    inset-block-start: 7.5rem;
-    max-block-size: calc(100dvh - 8.5rem);
+    inset-block-start: 1.5rem;
+    max-block-size: calc(100dvh - 3rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   .toc-heading {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     font-weight: 600;
+    color: var(--color-text-strong);
   }
 
   .toc-nav {
@@ -1293,7 +1341,7 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   }
 
   .prose-content :global(:is(h2, h3)) {
-    scroll-margin-block-start: 8rem;
+    scroll-margin-block-start: 2rem;
   }
 
   .prose-content :global(pre) {
@@ -1307,6 +1355,16 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     max-inline-size: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .prose-content :global(th) {
+    white-space: nowrap;
+    word-break: normal;
+  }
+
+  .prose-content :global(td) {
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   .prose-content :global(h2) {
@@ -1327,9 +1385,36 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
     margin-block: var(--space-xs);
   }
 
+  /* Completion Bar */
+  .doc-completion-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background-color: var(--color-surface);
+  }
+
+  .doc-completion-label {
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .doc-completion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
   /* Pagination Cards */
   .doc-pagination-nav {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--space-s);
     display: flex;
     flex-direction: column;
     gap: var(--space-m);
@@ -1381,10 +1466,8 @@ const nextItem = currentIndex >= 0 && currentIndex < items.length - 1 ? items[cu
   .pagination-dir {
     font-size: var(--step--2);
     font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-accent);
-    font-weight: 600;
+    color: var(--color-fg-muted);
+    font-weight: 500;
   }
 
   .pagination-title {

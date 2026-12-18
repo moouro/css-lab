@@ -1,8 +1,7 @@
 ---
-import Header from '@/components/global/Header.astro';
+import SiteRail from '@/components/global/SiteRail.astro';
 import Footer from '@/components/global/Footer.astro';
 import CommandPalette from '@/components/global/CommandPalette.astro';
-import LayoutInspector from '@/components/ui/LayoutInspector.astro';
 import CodeCopyEnhancer from '@/components/ui/CodeCopyEnhancer.astro';
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource/ibm-plex-sans/400.css';
@@ -65,30 +64,45 @@ const {
     <ClientRouter />
   </head>
   <body>
-    <div class="site-wrapper stack" style="--stack-space: 0;">
-      <a href="#main-content" class="skip-link visually-hidden">Pular para o conteúdo principal</a>
-      <Header />
-      <main id="main-content" class="main-content" tabindex="-1">
-        <slot />
-      </main>
-      <Footer />
+    <a href="#main-content" class="skip-link visually-hidden">Pular para o conteúdo principal</a>
+    <div class="app-shell">
+      <SiteRail />
+      <div class="app-content-column">
+        <main id="main-content" class="main-content" tabindex="-1">
+          <slot />
+        </main>
+        <Footer />
+      </div>
     </div>
 
     <CommandPalette />
-    <LayoutInspector />
     <CodeCopyEnhancer />
 
     <style>
-      .site-wrapper {
+      .app-shell {
         min-block-size: 100dvh;
         max-inline-size: 100%;
+        display: flex;
+        align-items: stretch;
         overflow-x: clip;
+      }
+      .app-content-column {
+        flex: 1 1 0%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        display: flex;
+        flex-direction: column;
       }
       .main-content {
         flex: 1 0 auto;
         min-inline-size: 0;
         max-inline-size: 100%;
         inline-size: 100%;
+      }
+      @media (max-width: 1024px) {
+        .app-shell {
+          display: block;
+        }
       }
     </style>
   </body>

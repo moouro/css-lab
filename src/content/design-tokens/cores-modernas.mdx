@@ -1,0 +1,129 @@
+---
+title: "Cores modernas: oklch(), color-mix(), cor relativa e contrast-color()"
+description: "Crie escalas de cor previsíveis, misturas em CSS puro, variações a partir de um token base e seleção automática de contraste."
+category: "colors"
+order: 6
+draft: false
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="limited"
+  label="Misto (oklch/color-mix Baseline · contrast-color limitado)"
+  chrome="111+ / relative 119+"
+  edge="111+ / relative 119+"
+  safari="16.4+ / contrast-color 26+"
+  firefox="113+ / relative 128+"
+  fallbackNote="Declare sempre uma cor explícita antes de contrast-color() para manter legibilidade em navegadores sem suporte."
+/>
+
+## Conceito
+
+Trabalhar com HEX solto dificulta gerar estados de hover, borda e texto de forma consistente. Quatro funções modernas resolvem isso direto no CSS:
+
+- **`oklch(L C H)`:** separa luminosidade perceptiva (`L`), saturação (`C`) e matiz (`H`). Cores diferentes com o mesmo `L` têm brilho visual parecido.
+- **`color-mix(in oklch, a 20%, b)`:** mistura duas cores na hora, ótimo para fundos suaves e divisores.
+- **Cor relativa (`oklch(from var(--cor) ...)`):** deriva uma variação a partir de um token existente.
+- **`contrast-color()`:** escolhe automaticamente preto ou branco com maior contraste sobre uma cor de fundo (disponibilidade limitada).
+
+## Exemplo testável
+
+O painel abaixo deriva superfícies, borda e contraste diretamente do token `--base: #663399` (`rebeccapurple`).
+
+<Playground
+  title="Escala derivada de rebeccapurple"
+  controls={false}
+  code={`:root {
+  --base: #663399;
+}
+
+.amostra-oklch {
+  background: oklch(0.42 0.16 300);
+}
+
+.amostra-mix {
+  background: color-mix(in oklch, var(--base) 18%, transparent);
+}
+
+.amostra-relativa {
+  background: oklch(from var(--base) calc(l + 0.16) c h);
+}
+
+.amostra-contraste {
+  background: var(--base);
+  color: #ffffff; /* fallback seguro */
+  color: contrast-color(var(--base));
+}`}
+>
+  <style is:inline>{`
+    .mc-grid {
+      --mc-base: #663399;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.65rem;
+    }
+    .mc-card {
+      padding: 0.85rem;
+      border-radius: var(--radius-m);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: var(--step--2);
+    }
+    .mc-oklch {
+      background-color: #663399;
+      background-color: oklch(0.42 0.16 300);
+      color: #ffffff;
+    }
+    .mc-mix {
+      background-color: rgb(102 51 153 / 0.14);
+      background-color: color-mix(in oklch, var(--mc-base) 18%, transparent);
+      color: var(--color-text-strong);
+      border-color: color-mix(in oklch, var(--mc-base) 40%, transparent);
+    }
+    .mc-relative {
+      background-color: #8b5fbf;
+      background-color: oklch(from var(--mc-base) calc(l + 0.16) c h);
+      color: #141619;
+    }
+    .mc-contrast {
+      background-color: var(--mc-base);
+      color: #ffffff;
+      color: contrast-color(var(--mc-base));
+    }
+    .mc-card code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+  `}</style>
+  <div class="mc-grid">
+    <div class="mc-card mc-oklch">
+      <strong>oklch()</strong>
+      <code>0.42 0.16 300</code>
+    </div>
+    <div class="mc-card mc-mix">
+      <strong>color-mix()</strong>
+      <code>18% em oklch</code>
+    </div>
+    <div class="mc-card mc-relative">
+      <strong>Cor relativa</strong>
+      <code>l + 0.16</code>
+    </div>
+    <div class="mc-card mc-contrast">
+      <strong>contrast-color()</strong>
+      <code>fallback #ffffff</code>
+    </div>
+  </div>
+</Playground>
+
+## Pontos de atenção
+
+- Sempre escreva uma cor de fallback imediatamente antes de `contrast-color()`, porque navegadores antigos ignoram a declaração inválida e mantêm a linha anterior.
+- Use `oklch()` para manter o mesmo peso visual entre acentos de trilhas irmãs (HTML, CSS e JS) sem alterar o contraste percebido.

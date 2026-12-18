@@ -3,19 +3,27 @@ import UiIcon from './UiIcon.astro';
 
 export interface Props {
   url: string;
+  label?: string;
+  masteredLabel?: string;
 }
 
-const { url } = Astro.props;
+const {
+  url,
+  label = 'Dominado',
+  masteredLabel = 'Dominado',
+} = Astro.props;
 ---
 
 <button
   type="button"
   class="mastery-btn cluster"
   data-mastery-url={url}
+  data-label={label}
+  data-mastered-label={masteredLabel}
   aria-pressed="false"
 >
   <UiIcon name="check-circle" size={14} class="mastery-icon" />
-  <span class="mastery-label font-mono text-xs">Dominado</span>
+  <span class="mastery-label font-mono text-xs">{label}</span>
 </button>
 
 <script>
@@ -47,6 +55,12 @@ const { url } = Astro.props;
   function applyMasteryState(btn: HTMLButtonElement, isMastered: boolean): void {
     btn.setAttribute('aria-pressed', isMastered ? 'true' : 'false');
     btn.classList.toggle('mastered', isMastered);
+    const labelEl = btn.querySelector('.mastery-label');
+    if (labelEl) {
+      labelEl.textContent = isMastered
+        ? btn.dataset.masteredLabel || 'Dominado'
+        : btn.dataset.label || 'Dominado';
+    }
   }
 
   function syncMasteryButtons(): void {
@@ -76,9 +90,12 @@ const { url } = Astro.props;
         ? current.filter((item) => item !== rawUrl)
         : [rawUrl, ...current].slice(0, 100);
 
-      applyMasteryState(btn, !exists);
       saveMastered(next);
+      syncMasteryButtons();
+      window.dispatchEvent(new CustomEvent('css-lab:memory-updated'));
     });
+
+    window.addEventListener('css-lab:memory-updated', syncMasteryButtons);
   }
 
   syncMasteryButtons();
@@ -101,10 +118,12 @@ const { url } = Astro.props;
                 background-color var(--duration-fast) var(--ease-out);
   }
 
-  .mastery-btn:hover {
-    background-color: var(--color-bg-hover);
-    color: var(--color-text-strong);
-    border-color: var(--color-border-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .mastery-btn:hover {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-strong);
+      border-color: var(--color-border-hover);
+    }
   }
 
   .mastery-btn.mastered {

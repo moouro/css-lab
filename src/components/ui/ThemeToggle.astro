@@ -6,7 +6,6 @@ import UiIcon from './UiIcon.astro';
 
 <button
   type="button"
-  id="theme-toggle-btn"
   class="theme-toggle"
   aria-label="Alternar entre tema claro e escuro"
 >
@@ -54,7 +53,7 @@ import UiIcon from './UiIcon.astro';
 
   document.addEventListener('click', (e) => {
     const target = e.target as Element | null;
-    if (target?.closest('#theme-toggle-btn')) {
+    if (target?.closest('.theme-toggle')) {
       cycleTheme();
     }
   });
@@ -90,7 +89,7 @@ import UiIcon from './UiIcon.astro';
                 transform 120ms var(--ease-out);
   }
 
-  @media (pointer: coarse) {
+  @media (max-width: 1024px), (pointer: coarse) {
     .theme-toggle {
       min-inline-size: 44px;
       min-block-size: 44px;

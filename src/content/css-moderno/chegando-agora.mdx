@@ -1,0 +1,106 @@
+---
+title: "Chegando agora: @function, if() e attr() tipado"
+description: "Recursos de disponibilidade limitada que trazem lógica e leitura tipada de atributos para o CSS, sempre com fallback funcional."
+draft: false
+publishDate: 2026-12-18
+tags: ["coming-soon", "function", "if", "attr", "corner-shape", "random-item"]
+difficulty: "advanced"
+order: 15
+feature: "css-functions-if-attr"
+browserSupport: "emerging"
+relatedContent:
+  - "custom-properties"
+  - "design-tokens"
+layoutPrimitives:
+  - "box"
+  - "stack"
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="limited"
+  label="Disponibilidade limitada — chegando agora"
+  chrome="133+ (attr) / 137+ (if) / 139+ (@function)"
+  edge="133+ / 137+ / 139+"
+  safari="Em desenvolvimento"
+  firefox="Em desenvolvimento"
+  fallbackNote="Mantenha sempre regras estáticas ou custom properties antes do bloco experimental para garantir o funcionamento em todos os navegadores."
+/>
+
+## O que está chegando
+
+Três recursos recentes ampliam o que o CSS consegue expressar sem pré-processador:
+
+- **`@function`:** permite declarar funções CSS customizadas que recebem parâmetros e retornam valores (`result: ...`).
+- **`if()`:** escolhe um valor inline com base em `style()`, `media()` ou `supports()`.
+- **`attr()` completo (tipado):** lê atributos HTML como número, comprimento ou cor (`attr(data-cols type(<number>), 2)`), não apenas texto dentro de `content`.
+
+## Exemplo com fallback seguro
+
+Os cards abaixo usam fallback em custom properties e CSS padrão. Em navegadores que já suportam `attr()` tipado, o atributo `data-accent` aplica a cor de borda direto do HTML; nos demais, o fallback mantém o cartão legível e funcional.
+
+<Playground
+  title="Fallback funcional + melhoria progressiva"
+  controls={false}
+  code={`/* Exemplo de sintaxe chegando agora */
+@function --espaco-duplo(--v) {
+  result: calc(var(--v) * 2);
+}
+
+.card-condicional {
+  padding: 0.75rem; /* fallback seguro */
+  background: if(
+    style(--destaque: true): var(--color-accent-muted);
+    else: var(--color-surface);
+  );
+  border-color: var(--color-border-strong); /* fallback */
+  border-color: attr(data-accent type(<color>), var(--color-border-strong));
+}`}
+>
+  <style is:inline>{`
+    .cs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+    }
+    .cs-card {
+      padding: 0.75rem;
+      border-radius: var(--radius-m);
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-surface);
+      font-size: var(--step--2);
+      color: var(--color-text);
+    }
+    .cs-card strong {
+      display: block;
+      color: var(--color-text-strong);
+      margin-block-end: 0.2rem;
+    }
+    @supports (border-color: attr(data-accent type(<color>))) {
+      .cs-card[data-accent] {
+        border-color: attr(data-accent type(<color>), var(--color-border-strong));
+      }
+    }
+  `}</style>
+  <div class="cs-grid">
+    <div class="cs-card" data-accent="#166534">
+      <strong>attr() tipado</strong>
+      Fallback em borda neutra; com suporte, lê <code>data-accent</code>.
+    </div>
+    <div class="cs-card">
+      <strong>@function</strong>
+      Evita repetir fórmulas <code>calc()</code> em tokens do projeto.
+    </div>
+    <div class="cs-card">
+      <strong>if()</strong>
+      Troca valores direto na declaração sem duplicar seletores.
+    </div>
+  </div>
+</Playground>
+
+## Em observação
+
+- **`corner-shape`:** permite variar o formato dos cantos além de arcos circulares (ex.: chanfro ou superelipse) mantendo `border-radius` como fallback.
+- **`random-item()`:** proposta para escolher um valor de uma lista diretamente em CSS, ainda em estágio inicial de especificação e sem suporte amplo.

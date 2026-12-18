@@ -90,7 +90,7 @@ const pillars: PillarItem[] = [
   },
   {
     icon: 'cheatsheets',
-    title: 'Cheatsheets',
+    title: 'Folha de consulta',
     desc: 'Resumos rápidos organizados em tabelas diretas, otimizados para leitura ou impressão em A4.',
     href: '/cheatsheets',
     prefix: '/cheatsheets/',
@@ -109,55 +109,6 @@ const pillars: PillarItem[] = [
 ];
 
 const totalGuides = pillars.reduce((sum, p) => sum + p.total, 0);
-
-const sidebarGroups: Array<{
-  title: string;
-  icon: IconName;
-  links: Array<{ label: string; href: string; active?: boolean }>;
-}> = [
-  {
-    title: 'Comece aqui',
-    icon: 'book-open',
-    links: [
-      { label: 'Fundamentos do Flexbox', href: '/flexbox-lab/fundamentals' },
-      { label: 'Fundamentos do Grid', href: '/grid-lab/fundamentals' },
-      { label: 'Por onde começar', href: '#trilha' },
-    ],
-  },
-  {
-    title: 'Every Layout',
-    icon: 'every-layout',
-    links: [
-      { label: 'Visão geral (13)', href: '/every-layout' },
-      { label: 'Stack', href: '/every-layout/stack' },
-      { label: 'Sidebar', href: '/every-layout/sidebar' },
-      { label: 'Switcher', href: '/every-layout/switcher' },
-      { label: 'Cluster', href: '/every-layout/cluster' },
-      { label: 'Grid', href: '/every-layout/grid' },
-    ],
-  },
-  {
-    title: 'CSS Moderno',
-    icon: 'css-moderno',
-    links: [
-      { label: 'Nesting Nativo', href: '/css-moderno/nesting' },
-      { label: 'Cascade Layers', href: '/css-moderno/cascade-layers' },
-      { label: 'Seletor :has()', href: '/css-moderno/has-selector' },
-      { label: 'Container Queries', href: '/css-moderno/container-queries' },
-      { label: 'light-dark()', href: '/css-moderno/color-scheme' },
-    ],
-  },
-  {
-    title: 'Prática & Consulta',
-    icon: 'snippets',
-    links: [
-      { label: `Componentes (${componentsEntries.length})`, href: '/components' },
-      { label: `Snippets (${snippetsEntries.length})`, href: '/snippets' },
-      { label: `Cheatsheets A4 (${cheatsheetsEntries.length})`, href: '/cheatsheets' },
-      { label: `Design Tokens (${tokensEntries.length})`, href: '/design-tokens' },
-    ],
-  },
-];
 
 const faqItems = [
   {
@@ -178,61 +129,6 @@ const faqItems = [
 <BaseLayout title="Documentação & Guia Prático de CSS Moderno">
   <div class="home-workbench">
     <div class="home-shell">
-      <!-- Left Persistent Docs Sidebar (Recessed Base Surface, Desktop > 1024px) -->
-      <aside class="home-sidebar" aria-label="Navegação da documentação">
-        <div class="home-sidebar-inner">
-          <div class="home-sidebar-filter-wrap">
-            <UiIcon name="search" size={13} class="home-sidebar-filter-icon" />
-            <input
-              type="search"
-              id="home-sidebar-filter"
-              class="home-sidebar-filter-input"
-              placeholder="Filtrar tópicos..."
-              aria-label="Filtrar tópicos na barra lateral"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="home-sidebar-top">
-            <a href="/" class="side-link side-link--home active" aria-current="page">
-              <span class="side-active-dot" aria-hidden="true"></span>
-              <span>Início</span>
-            </a>
-            <a href="#trilha" class="side-link">Pilares &amp; Trilha</a>
-            <a href="/projetos" class="side-link">Projetos práticos</a>
-            <a href="/faq" class="side-link">FAQ — CSS na era da IA</a>
-          </div>
-
-          {sidebarGroups.map((group) => (
-            <div class="side-group" data-home-side-group>
-              <div class="side-group-title">
-                <UiIcon name={group.icon} size={14} />
-                <span>{group.title}</span>
-              </div>
-              <ul class="side-list">
-                {group.links.map((link) => (
-                  <li data-home-filter-item data-home-filter-text={`${group.title} ${link.label}`}>
-                    <a href={link.href} class:list={['side-link', { 'side-link--highlight': link.active }]}>
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <p id="home-sidebar-empty" class="home-sidebar-empty text-xs text-muted" hidden>
-            Nenhum tópico encontrado.
-          </p>
-
-          <div class="home-sidebar-footer">
-            <button type="button" class="home-sidebar-shortcut font-mono" data-open-search>
-              Atalhos &amp; Busca ⌘K
-            </button>
-          </div>
-        </div>
-      </aside>
-
       <!-- Main Elevated Sheet -->
       <div class="home-sheet" data-total-guides={totalGuides}>
         <div class="home-main stack" style="--stack-space: var(--space-xl);">
@@ -264,6 +160,37 @@ const faqItems = [
                 </span>
                 <kbd class="hero-search-kbd font-mono">⌘K</kbd>
               </button>
+            </div>
+          </section>
+
+          <!-- Continuar Estudando (Último guia e progresso real em localStorage) -->
+          <section class="continue-section stack" id="continue-section" style="--stack-space: var(--space-s);">
+            <div class="section-header">
+              <h2 class="section-title">Continuar estudando</h2>
+              <span class="continue-progress-label font-mono text-xs text-muted" id="continue-progress-label">
+                0 de {totalGuides} dominados
+              </span>
+            </div>
+
+            <div class="continue-card" id="continue-card">
+              <div class="continue-empty" id="continue-empty">
+                <div class="continue-empty-copy">
+                  <strong class="continue-card-title">Nenhum guia aberto recentemente</strong>
+                  <p class="continue-card-desc text-sm text-muted">
+                    Abra um guia para retomar de onde parou. Seu histórico e progresso ficam salvos apenas neste navegador.
+                  </p>
+                </div>
+                <a href="/flexbox-lab/fundamentals" class="continue-action-link text-sm font-semibold">
+                  <span>Começar por Fundamentos do Flexbox</span>
+                  <UiIcon name="arrow-right" size={14} />
+                </a>
+              </div>
+
+              <div class="continue-active" id="continue-active" hidden></div>
+
+              <div class="continue-progress-track" aria-hidden="true">
+                <div class="continue-progress-bar" id="continue-progress-bar" style="inline-size: 0%;"></div>
+              </div>
             </div>
           </section>
 
@@ -300,63 +227,6 @@ const faqItems = [
               </article>
             </div>
           </section>
-
-          <!-- Continuar Estudando (Último guia e progresso real em localStorage) -->
-          <section class="continue-section stack" id="continue-section" style="--stack-space: var(--space-s);">
-            <div class="section-header">
-              <h2 class="section-title">Continuar estudando</h2>
-              <span class="continue-progress-label font-mono text-xs text-muted" id="continue-progress-label">
-                0 de {totalGuides} dominados
-              </span>
-            </div>
-
-            <div class="continue-card" id="continue-card">
-              <div class="continue-empty" id="continue-empty">
-                <div class="continue-empty-copy">
-                  <strong class="continue-card-title">Nenhum guia aberto recentemente</strong>
-                  <p class="continue-card-desc text-sm text-muted">
-                    Abra um guia para retomar de onde parou. Seu histórico e progresso ficam salvos apenas neste navegador.
-                  </p>
-                </div>
-                <a href="/flexbox-lab/fundamentals" class="continue-action-link text-sm font-semibold">
-                  <span>Começar por Fundamentos do Flexbox</span>
-                  <UiIcon name="arrow-right" size={14} />
-                </a>
-              </div>
-
-              <div class="continue-active" id="continue-active" hidden></div>
-
-              <div class="continue-progress-track" aria-hidden="true">
-                <div class="continue-progress-bar" id="continue-progress-bar" style="inline-size: 0%;"></div>
-              </div>
-            </div>
-          </section>
-
-      <!-- Favoritos Salvos Localmente -->
-      <section class="bookmarks-section stack" id="bookmarks-section" style="--stack-space: var(--space-s);">
-        <div class="section-header">
-          <h2 class="section-title">Guias salvos</h2>
-          <span class="bookmarks-count-label font-mono text-xs text-muted" id="bookmarks-count-label">
-            0 salvos
-          </span>
-        </div>
-
-        <div class="bookmarks-card">
-          <div class="bookmarks-empty" id="bookmarks-empty">
-            <span class="bookmarks-empty-icon" aria-hidden="true">
-              <UiIcon name="star" size={15} />
-            </span>
-            <div class="bookmarks-empty-copy">
-              <strong class="bookmarks-empty-title">Nenhum guia salvo ainda</strong>
-              <p class="bookmarks-empty-desc text-sm text-muted">
-                Use Favoritos no menu de qualquer guia para fixar referências de consulta rápida neste navegador.
-              </p>
-            </div>
-          </div>
-
-          <div id="bookmarks-container" class="bookmarks-list" hidden></div>
-        </div>
-      </section>
 
       <!-- Pilares em Cards Hairline (Grade 3x3 Desktop) -->
       <section class="pillars-section stack" id="trilha" style="--stack-space: var(--space-m);">
@@ -407,6 +277,32 @@ const faqItems = [
         </div>
       </section>
 
+      <!-- Favoritos Salvos Localmente -->
+      <section class="bookmarks-section stack" id="bookmarks-section" style="--stack-space: var(--space-s);">
+        <div class="section-header">
+          <h2 class="section-title">Guias salvos</h2>
+          <span class="bookmarks-count-label font-mono text-xs text-muted" id="bookmarks-count-label">
+            0 salvos
+          </span>
+        </div>
+
+        <div class="bookmarks-card">
+          <div class="bookmarks-empty" id="bookmarks-empty">
+            <span class="bookmarks-empty-icon" aria-hidden="true">
+              <UiIcon name="star" size={15} />
+            </span>
+            <div class="bookmarks-empty-copy">
+              <strong class="bookmarks-empty-title">Nenhum guia salvo ainda</strong>
+              <p class="bookmarks-empty-desc text-sm text-muted">
+                Use Favoritos no menu de qualquer guia para fixar referências de consulta rápida neste navegador.
+              </p>
+            </div>
+          </div>
+
+          <div id="bookmarks-container" class="bookmarks-list" hidden></div>
+        </div>
+      </section>
+
       <!-- Teste Rápido Interativo (@container ao vivo) -->
       <section class="lab-demo-section stack" id="lab-demo" style="--stack-space: var(--space-s);">
         <div class="section-header">
@@ -424,7 +320,7 @@ const faqItems = [
         <div class="section-header">
           <h2 class="section-title">Perguntas frequentes</h2>
           <a href="/faq" class="section-all-link text-sm font-medium">
-            <span>Ver FAQ completo (CSS na era da IA)</span>
+            <span>Ver todas as perguntas frequentes</span>
             <UiIcon name="arrow-right" size={14} />
           </a>
         </div>
@@ -540,8 +436,8 @@ const faqItems = [
 
   function getTotalGuides(): number {
     const sheet = document.querySelector<HTMLElement>('.home-sheet[data-total-guides]');
-    const parsed = Number(sheet?.dataset.totalGuides || '88');
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 88;
+    const parsed = Number(sheet?.dataset.totalGuides || '95');
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 95;
   }
 
   function createArrowIcon(): SVGSVGElement {
@@ -796,51 +692,17 @@ const faqItems = [
     });
   }
 
-  function initHomeSidebarFilter(): void {
-    const input = document.getElementById('home-sidebar-filter') as HTMLInputElement | null;
-    const empty = document.getElementById('home-sidebar-empty');
-    if (!input || !empty || input.dataset.bound === 'true') return;
-    input.dataset.bound = 'true';
-
-    const norm = (s: string) =>
-      s
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-
-    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-home-side-group]'));
-
-    input.addEventListener('input', () => {
-      const q = norm(input.value.trim());
-      let totalVisible = 0;
-
-      for (const group of groups) {
-        const items = Array.from(group.querySelectorAll<HTMLLIElement>('[data-home-filter-item]'));
-        let groupVisible = 0;
-        for (const li of items) {
-          const text = norm(li.dataset.homeFilterText || li.textContent || '');
-          const match = q === '' || text.includes(q);
-          li.hidden = !match;
-          if (match) groupVisible++;
-        }
-        group.hidden = groupVisible === 0;
-        totalVisible += groupVisible;
-      }
-
-      empty.hidden = totalVisible > 0;
-    });
-  }
-
   function syncHomeLocalMemory(): void {
     renderDashboardOverview();
     renderRecent();
     renderBookmarks();
     renderPillarProgress();
-    initHomeSidebarFilter();
   }
 
   syncHomeLocalMemory();
   document.addEventListener('astro:page-load', syncHomeLocalMemory);
+  window.addEventListener('css-lab:memory-updated', syncHomeLocalMemory);
+  window.addEventListener('storage', syncHomeLocalMemory);
 </script>
 
 <style>
@@ -850,171 +712,12 @@ const faqItems = [
   }
 
   .home-shell {
-    max-inline-size: 1440px;
+    max-inline-size: 1180px;
     margin-inline: auto;
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    padding: var(--space-s) var(--space-s) var(--space-l);
-  }
-
-  .home-sidebar {
-    inline-size: 17.5rem;
-    flex-shrink: 0;
-    background-color: transparent;
-    padding: var(--space-xs) var(--space-s) var(--space-m) var(--space-2xs);
-    position: sticky;
-    inset-block-start: 6.5rem;
-    block-size: calc(100dvh - 6.5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .home-sidebar-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .home-sidebar-filter-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  :global(.home-sidebar-filter-icon) {
-    position: absolute;
-    inset-inline-start: 0.6rem;
-    color: var(--color-fg-muted);
-    pointer-events: none;
-  }
-
-  .home-sidebar-filter-input {
-    inline-size: 100%;
-    padding: 0.4rem 0.6rem 0.4rem 1.85rem;
-    border-radius: var(--radius-s);
-    border: 1px solid var(--color-border);
-    background-color: var(--color-bg);
-    color: var(--color-text-strong);
-    font-family: inherit;
-    font-size: var(--step--2);
-    transition: border-color var(--duration-fast) var(--ease-out);
-  }
-
-  .home-sidebar-filter-input::placeholder {
-    color: var(--color-fg-muted);
-  }
-
-  .home-sidebar-filter-input:focus {
-    outline: none;
-    border-color: var(--color-accent);
-  }
-
-  .home-sidebar-empty {
-    margin: 0.5rem 0;
-    text-align: center;
-  }
-
-  .home-sidebar-footer {
-    padding-block-start: var(--space-s);
-    border-block-start: 1px solid var(--color-border);
-  }
-
-  .home-sidebar-shortcut {
-    inline-size: 100%;
-    padding: 0.42rem 0.6rem;
-    border-radius: var(--radius-s);
-    border: 1px solid var(--color-border);
-    background-color: var(--color-bg);
-    color: var(--color-fg-muted);
-    font-size: 11.5px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-out),
-                color var(--duration-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .home-sidebar-shortcut:hover {
-      border-color: var(--color-border-hover);
-      color: var(--color-text-strong);
-    }
-  }
-
-  .home-sidebar-top {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding-block-end: var(--space-s);
-    border-block-end: 1px solid var(--color-border);
-  }
-
-  .side-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-
-  .side-group-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding-inline: 0.6rem;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--color-fg-muted);
-  }
-
-  .side-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .side-link {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.42rem 0.65rem;
-    border-radius: 8px;
-    font-size: 13.5px;
-    color: var(--color-fg-muted);
-    text-decoration: none;
-    border: 1px solid transparent;
-    transition: color var(--duration-fast) var(--ease-out),
-                background-color var(--duration-fast) var(--ease-out),
-                border-color var(--duration-fast) var(--ease-out);
-  }
-
-  .side-active-dot {
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: var(--radius-full);
-    background-color: var(--color-accent);
-    flex-shrink: 0;
-  }
-
-  .side-link.active,
-  .side-link--highlight {
-    color: var(--color-text-strong);
-    background-color: var(--color-surface-active);
-    border-color: var(--color-border-strong);
-    font-weight: 600;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .side-link:not(.active):not(.side-link--highlight):hover {
-      color: var(--color-text-strong);
-      background-color: var(--color-bg-hover);
-      text-decoration: none;
-    }
+    padding: var(--space-m) var(--space-m) var(--space-l);
   }
 
   .home-sheet {
-    flex: 1 1 0%;
     min-inline-size: 0;
     background-color: var(--color-sheet-bg);
     border: 1px solid var(--color-border);
@@ -1022,7 +725,7 @@ const faqItems = [
   }
 
   .home-main {
-    max-inline-size: 58rem;
+    max-inline-size: 60rem;
     min-inline-size: 0;
     margin-inline: auto;
     padding: var(--space-l) var(--space-l) var(--space-2xl);
@@ -1030,11 +733,7 @@ const faqItems = [
 
   @media (max-width: 1024px) {
     .home-shell {
-      display: block;
       padding: 0;
-    }
-    .home-sidebar {
-      display: none;
     }
     .home-sheet {
       border-radius: 0;
@@ -1175,7 +874,17 @@ const faqItems = [
   #trilha,
   #lab-demo,
   #faq {
-    scroll-margin-block-start: 7.5rem;
+    scroll-margin-block-start: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    #continue-section,
+    #bookmarks-section,
+    #trilha,
+    #lab-demo,
+    #faq {
+      scroll-margin-block-start: 4.5rem;
+    }
   }
 
   .section-header {

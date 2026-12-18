@@ -1,0 +1,160 @@
+---
+title: "Scroll-Driven Animations"
+description: "Ligue barras de progresso e revelações discretas à rolagem da página usando animation-timeline: scroll() e view(), com respeito a movimento reduzido."
+draft: false
+publishDate: 2026-12-18
+tags: ["scroll-driven", "animation-timeline", "scroll", "view", "motion"]
+difficulty: "intermediate"
+order: 13
+feature: "scroll-driven-animations"
+browserSupport: "emerging"
+canIUseId: "css-animation-timeline"
+relatedContent:
+  - "reduced-motion"
+  - "view-transitions"
+layoutPrimitives:
+  - "box"
+  - "stack"
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="limited"
+  label="Disponibilidade limitada"
+  chrome="115+"
+  edge="115+"
+  safari="26+"
+  firefox="Flag"
+  fallbackNote="O conteúdo aparece normalmente sem animação em navegadores sem suporte ou quando prefers-reduced-motion está ativo."
+/>
+
+## Conceito
+
+Animações presas à rolagem costumavam depender de listeners `scroll` em JavaScript, o que pesa na thread principal. Com `animation-timeline`, o próprio navegador vincula o progresso dos `@keyframes` à posição de scroll:
+
+- `scroll()` acompanha a rolagem de um contêiner ou da janela (bom para barra de leitura).
+- `view()` acompanha quando um elemento entra e sai da área visível (bom para revelação de cards).
+
+Envolva sempre esse bloco em `@media (prefers-reduced-motion: no-preference)` para respeitar quem desativa movimento no sistema.
+
+## Exemplo testável
+
+Role dentro do quadro abaixo. A barra no topo acompanha o scroll com `scroll(nearest)` e os blocos reagem à entrada na área visível com `view()`. Sem suporte, os blocos continuam legíveis em estado estático.
+
+<Playground
+  title="Progresso e revelação pela rolagem"
+  controls={false}
+  code={`.area-rolavel {
+  overflow-y: auto;
+  scroll-timeline-name: --demo-scroll;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barra-progresso {
+    transform-origin: left center;
+    animation: crescer auto linear both;
+    animation-timeline: --demo-scroll;
+  }
+
+  .bloco-item {
+    animation: entrar auto linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+}
+
+@keyframes crescer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes entrar {
+  from { opacity: 0.4; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}`}
+>
+  <style is:inline>{`
+    .sda-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .sda-track {
+      block-size: 4px;
+      border-radius: 999px;
+      background-color: var(--color-border);
+      overflow: hidden;
+    }
+    .sda-bar {
+      block-size: 100%;
+      inline-size: 100%;
+      background-color: var(--color-accent);
+      transform-origin: left center;
+      transform: scaleX(0.2);
+    }
+    .sda-viewport {
+      block-size: 180px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.75rem;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      scroll-timeline-name: --sda-demo-scroll;
+    }
+    .sda-item {
+      padding: 0.7rem 0.8rem;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      font-size: var(--step--1);
+      color: var(--color-text-strong);
+      flex-shrink: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        .sda-bar {
+          transform: scaleX(0);
+          animation: sda-grow auto linear both;
+          animation-timeline: --sda-demo-scroll;
+        }
+        .sda-item {
+          animation: sda-enter auto linear both;
+          animation-timeline: view();
+          animation-range: entry 0% cover 40%;
+        }
+      }
+    }
+    @keyframes sda-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes sda-enter {
+      from { opacity: 0.45; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  `}</style>
+  <div class="sda-shell">
+    <div class="sda-track" aria-hidden="true">
+      <div class="sda-bar"></div>
+    </div>
+    <div class="sda-viewport" tabindex="0" aria-label="Área rolável de demonstração">
+      <div class="sda-item">Bloco 1 — início da rolagem</div>
+      <div class="sda-item">Bloco 2 — progresso no topo acompanha o scroll</div>
+      <div class="sda-item">Bloco 3 — animation-timeline: view()</div>
+      <div class="sda-item">Bloco 4 — entra sem listener de JavaScript</div>
+      <div class="sda-item">Bloco 5 — respeita prefers-reduced-motion</div>
+      <div class="sda-item">Bloco 6 — fim da área rolável</div>
+    </div>
+  </div>
+</Playground>
+
+## Pontos de atenção
+
+- Use apenas propriedades compostas na GPU (`transform`, `opacity`) para não travar a rolagem.
+- Sempre teste com `prefers-reduced-motion: reduce` e defina estado inicial visível fora da animação.

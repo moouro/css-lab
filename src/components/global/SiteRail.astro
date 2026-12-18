@@ -1,0 +1,1064 @@
+---
+import ThemeToggle from '../ui/ThemeToggle.astro';
+import LayoutInspector from '../ui/LayoutInspector.astro';
+import UiIcon, { type IconName } from '../ui/UiIcon.astro';
+import { getPublishedCollection } from '@/utils/collections';
+
+const [
+  flexboxEntries,
+  gridEntries,
+  everyLayoutEntries,
+  cssModernoEntries,
+  cqEntries,
+  componentsEntries,
+  snippetsEntries,
+  cheatsheetsEntries,
+  tokensEntries,
+] = await Promise.all([
+  getPublishedCollection('flexbox-lab'),
+  getPublishedCollection('grid-lab'),
+  getPublishedCollection('every-layout'),
+  getPublishedCollection('css-moderno'),
+  getPublishedCollection('container-query-lab'),
+  getPublishedCollection('components'),
+  getPublishedCollection('snippets'),
+  getPublishedCollection('cheatsheets'),
+  getPublishedCollection('design-tokens'),
+]);
+
+const currentPath = Astro.url.pathname;
+const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
+const isExact = (href: string) => normalizedPath === href;
+const isInSection = (prefix: string) => normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`);
+
+interface RailPillar {
+  label: string;
+  href: string;
+  prefix: string;
+  total: number;
+  icon: IconName;
+}
+
+const pillars: RailPillar[] = [
+  { label: 'Flexbox Lab', href: '/flexbox-lab', prefix: '/flexbox-lab/', total: flexboxEntries.length, icon: 'flexbox-lab' },
+  { label: 'Grid Lab', href: '/grid-lab', prefix: '/grid-lab/', total: gridEntries.length, icon: 'grid-lab' },
+  { label: 'Every Layout', href: '/every-layout', prefix: '/every-layout/', total: everyLayoutEntries.length, icon: 'every-layout' },
+  { label: 'CSS Moderno', href: '/css-moderno', prefix: '/css-moderno/', total: cssModernoEntries.length, icon: 'css-moderno' },
+  { label: 'Container Queries', href: '/container-query-lab', prefix: '/container-query-lab/', total: cqEntries.length, icon: 'container-query' },
+  { label: 'Componentes', href: '/components', prefix: '/components/', total: componentsEntries.length, icon: 'components' },
+  { label: 'Snippets', href: '/snippets', prefix: '/snippets/', total: snippetsEntries.length, icon: 'snippets' },
+  { label: 'Folha de consulta', href: '/cheatsheets', prefix: '/cheatsheets/', total: cheatsheetsEntries.length, icon: 'cheatsheets' },
+  { label: 'Design Tokens', href: '/design-tokens', prefix: '/design-tokens/', total: tokensEntries.length, icon: 'design-tokens' },
+];
+---
+
+<!-- Mobile / Tablet compact top bar (visible only <= 1024px) -->
+<header class="mobile-topbar">
+  <a
+    href="/"
+    class="rail-brand"
+    aria-label="CSS Lab — início"
+    aria-current={isExact('/') ? 'page' : undefined}
+  >
+    <span class="rail-emblem font-mono" aria-hidden="true">CSS</span>
+    <span class="rail-brand-title">CSS Lab</span>
+  </a>
+
+  <div class="mobile-topbar-actions">
+    <button
+      type="button"
+      class="mobile-icon-btn"
+      data-open-search
+      aria-label="Abrir busca rápida (Ctrl+K ou Cmd+K)"
+    >
+      <UiIcon name="search" size={16} />
+    </button>
+
+    <ThemeToggle />
+
+    <button
+      type="button"
+      id="rail-mobile-trigger"
+      class="mobile-icon-btn mobile-menu-trigger"
+      aria-label="Abrir menu de navegação"
+      aria-expanded="false"
+      aria-controls="rail-mobile-drawer"
+    >
+      <span class="hamburger" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<!-- Desktop persistent rail (> 1024px) -->
+<aside class="site-rail" aria-label="Navegação principal">
+  <div class="rail-inner">
+    <div class="rail-top">
+      <a
+        href="/"
+        class="rail-brand"
+        aria-label="CSS Lab — início"
+        aria-current={isExact('/') ? 'page' : undefined}
+      >
+        <span class="rail-emblem font-mono" aria-hidden="true">CSS</span>
+        <span class="rail-brand-title">CSS Lab</span>
+      </a>
+
+      <nav class="rail-tracks" aria-label="Trilha de estudos">
+        <a href="https://html.mouro.dev" class="rail-track-pill font-mono">HTML</a>
+        <a href="https://css.mouro.dev" class="rail-track-pill font-mono active" aria-current="page">CSS</a>
+        <a href="https://js.mouro.dev" class="rail-track-pill font-mono">JS</a>
+      </nav>
+
+      <button
+        type="button"
+        class="rail-search-btn"
+        data-open-search
+        aria-label="Abrir busca rápida (Ctrl+K ou Cmd+K)"
+      >
+        <span class="rail-search-left">
+          <UiIcon name="search" size={14} />
+          <span>Buscar...</span>
+        </span>
+        <kbd class="rail-search-kbd font-mono">⌘K</kbd>
+      </button>
+    </div>
+
+    <nav class="rail-nav" aria-label="Seções do CSS Lab">
+      <a
+        href="/"
+        class:list={['rail-link', { active: isExact('/') }]}
+        aria-current={isExact('/') ? 'page' : undefined}
+      >
+        {isExact('/') && <span class="rail-active-dot" aria-hidden="true"></span>}
+        <UiIcon name="home" size={15} />
+        <span class="rail-link-label">Início</span>
+      </a>
+
+      <div class="rail-group">
+        <span class="rail-group-title">Pilares</span>
+        <ul class="rail-list">
+          {pillars.map((pillar) => {
+            const active = isInSection(pillar.href);
+            return (
+              <li>
+                <a
+                  href={pillar.href}
+                  class:list={['rail-link', { active }]}
+                  aria-current={isExact(pillar.href) ? 'page' : undefined}
+                  data-rail-pillar-prefix={pillar.prefix}
+                  data-rail-pillar-total={pillar.total}
+                >
+                  {active && <span class="rail-active-dot" aria-hidden="true"></span>}
+                  <UiIcon name={pillar.icon} size={15} />
+                  <span class="rail-link-label">{pillar.label}</span>
+                  <span class="rail-pillar-count font-mono" data-rail-count>0/{pillar.total}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div class="rail-group">
+        <span class="rail-group-title">Referência</span>
+        <ul class="rail-list">
+          <li>
+            <a
+              href="/projetos"
+              class:list={['rail-link', { active: isInSection('/projetos') }]}
+              aria-current={isExact('/projetos') ? 'page' : undefined}
+            >
+              {isInSection('/projetos') && <span class="rail-active-dot" aria-hidden="true"></span>}
+              <UiIcon name="flask" size={15} />
+              <span class="rail-link-label">Projetos</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="/faq"
+              class:list={['rail-link', { active: isInSection('/faq') }]}
+              aria-current={isExact('/faq') ? 'page' : undefined}
+            >
+              {isInSection('/faq') && <span class="rail-active-dot" aria-hidden="true"></span>}
+              <UiIcon name="info" size={15} />
+              <span class="rail-link-label">Perguntas frequentes</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/moouro/css-lab"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rail-link"
+              aria-label="Repositório CSS Lab no GitHub (abre em nova aba)"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" class="rail-gh-icon">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span class="rail-link-label">GitHub</span>
+              <span class="rail-ext" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="rail-footer">
+      <div class="rail-theme-row">
+        <LayoutInspector />
+        <div class="rail-theme-group">
+          <span class="rail-footer-label">Tema</span>
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div class="rail-backup-block" data-backup-root>
+        <div class="rail-backup-actions">
+          <button
+            type="button"
+            class="rail-backup-btn"
+            data-backup-export
+            aria-label="Exportar progresso em arquivo JSON"
+          >
+            Exportar
+          </button>
+          <button
+            type="button"
+            class="rail-backup-btn"
+            data-backup-import
+            aria-label="Importar progresso de arquivo JSON"
+          >
+            Importar
+          </button>
+        </div>
+        <input type="file" accept="application/json,.json" data-backup-file hidden />
+        <p class="rail-backup-status" data-backup-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile / Tablet accessible drawer -->
+<dialog id="rail-mobile-drawer" closedby="any" class="rail-drawer" aria-labelledby="rail-drawer-title">
+  <div class="rail-drawer-panel">
+    <div class="rail-drawer-header">
+      <div class="rail-brand">
+        <span class="rail-emblem font-mono" aria-hidden="true">CSS</span>
+        <span id="rail-drawer-title" class="rail-brand-title">CSS Lab</span>
+      </div>
+      <button type="button" id="rail-mobile-close" class="mobile-icon-btn" aria-label="Fechar menu de navegação" autofocus>
+        <UiIcon name="close" size={16} />
+      </button>
+    </div>
+
+    <div class="rail-drawer-body">
+      <nav class="rail-tracks" aria-label="Trilha de estudos">
+        <a href="https://html.mouro.dev" class="rail-track-pill font-mono">HTML</a>
+        <a href="https://css.mouro.dev" class="rail-track-pill font-mono active" aria-current="page">CSS</a>
+        <a href="https://js.mouro.dev" class="rail-track-pill font-mono">JS</a>
+      </nav>
+
+      <button
+        type="button"
+        class="rail-search-btn"
+        data-open-search
+        aria-label="Abrir busca rápida (Ctrl+K ou Cmd+K)"
+      >
+        <span class="rail-search-left">
+          <UiIcon name="search" size={14} />
+          <span>Buscar...</span>
+        </span>
+        <kbd class="rail-search-kbd font-mono">⌘K</kbd>
+      </button>
+
+      <nav class="rail-nav" aria-label="Navegação no celular">
+        <a
+          href="/"
+          class:list={['rail-link', { active: isExact('/') }]}
+          aria-current={isExact('/') ? 'page' : undefined}
+        >
+          {isExact('/') && <span class="rail-active-dot" aria-hidden="true"></span>}
+          <UiIcon name="home" size={15} />
+          <span class="rail-link-label">Início</span>
+        </a>
+
+        <div class="rail-group">
+          <span class="rail-group-title">Pilares</span>
+          <ul class="rail-list">
+            {pillars.map((pillar) => {
+              const active = isInSection(pillar.href);
+              return (
+                <li>
+                  <a
+                    href={pillar.href}
+                    class:list={['rail-link', { active }]}
+                    aria-current={isExact(pillar.href) ? 'page' : undefined}
+                    data-rail-pillar-prefix={pillar.prefix}
+                    data-rail-pillar-total={pillar.total}
+                  >
+                    {active && <span class="rail-active-dot" aria-hidden="true"></span>}
+                    <UiIcon name={pillar.icon} size={15} />
+                    <span class="rail-link-label">{pillar.label}</span>
+                    <span class="rail-pillar-count font-mono" data-rail-count>0/{pillar.total}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div class="rail-group">
+          <span class="rail-group-title">Referência</span>
+          <ul class="rail-list">
+            <li>
+              <a
+                href="/projetos"
+                class:list={['rail-link', { active: isInSection('/projetos') }]}
+                aria-current={isExact('/projetos') ? 'page' : undefined}
+              >
+                {isInSection('/projetos') && <span class="rail-active-dot" aria-hidden="true"></span>}
+                <UiIcon name="flask" size={15} />
+                <span class="rail-link-label">Projetos</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/faq"
+                class:list={['rail-link', { active: isInSection('/faq') }]}
+                aria-current={isExact('/faq') ? 'page' : undefined}
+              >
+                {isInSection('/faq') && <span class="rail-active-dot" aria-hidden="true"></span>}
+                <UiIcon name="info" size={15} />
+                <span class="rail-link-label">Perguntas frequentes</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/moouro/css-lab"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rail-link"
+                aria-label="Repositório CSS Lab no GitHub (abre em nova aba)"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" class="rail-gh-icon">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                <span class="rail-link-label">GitHub</span>
+                <span class="rail-ext" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="rail-footer rail-drawer-footer">
+      <div class="rail-theme-row">
+        <LayoutInspector />
+        <div class="rail-theme-group">
+          <span class="rail-footer-label">Tema</span>
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div class="rail-backup-block" data-backup-root>
+        <div class="rail-backup-actions">
+          <button
+            type="button"
+            class="rail-backup-btn"
+            data-backup-export
+            aria-label="Exportar progresso em arquivo JSON"
+          >
+            Exportar
+          </button>
+          <button
+            type="button"
+            class="rail-backup-btn"
+            data-backup-import
+            aria-label="Importar progresso de arquivo JSON"
+          >
+            Importar
+          </button>
+        </div>
+        <input type="file" accept="application/json,.json" data-backup-file hidden />
+        <p class="rail-backup-status" data-backup-status role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const STORAGE_KEYS = {
+    mastered: 'css-lab-mastered',
+    bookmarks: 'css-lab-bookmarks',
+    recent: 'css-lab-recent',
+    theme: 'css-lab-theme',
+  } as const;
+
+  let lastDrawerTrigger: HTMLElement | null = null;
+
+  function isSafeLocalUrl(val: unknown): val is string {
+    return typeof val === 'string' && val.startsWith('/') && !val.startsWith('//');
+  }
+
+  function readJsonArray(key: string): unknown[] {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function syncRailProgress(): void {
+    const mastered = readJsonArray(STORAGE_KEYS.mastered).filter(isSafeLocalUrl);
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-rail-pillar-prefix]').forEach((link) => {
+      const prefix = link.dataset.railPillarPrefix || '';
+      const total = Number(link.dataset.railPillarTotal || '0');
+      const countEl = link.querySelector<HTMLElement>('[data-rail-count]');
+      if (!prefix || total <= 0 || !countEl) return;
+
+      const done = Math.min(total, mastered.filter((url) => url.startsWith(prefix)).length);
+      countEl.textContent = `${done}/${total}`;
+      countEl.classList.toggle('is-active', done > 0);
+    });
+  }
+
+  function announceBackup(message: string): void {
+    document.querySelectorAll<HTMLElement>('[data-backup-status]').forEach((el) => {
+      el.textContent = message;
+    });
+  }
+
+  function exportProgress(): void {
+    try {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        mastered: readJsonArray(STORAGE_KEYS.mastered).filter(isSafeLocalUrl),
+        bookmarks: readJsonArray(STORAGE_KEYS.bookmarks),
+        recent: readJsonArray(STORAGE_KEYS.recent),
+        theme: localStorage.getItem(STORAGE_KEYS.theme) === 'dark' ? 'dark' : 'light',
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'css-lab-backup.json';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      announceBackup('Backup exportado.');
+    } catch {
+      announceBackup('Não foi possível exportar.');
+    }
+  }
+
+  function isValidBookmark(item: unknown): item is { title: string; url: string } {
+    if (!item || typeof item !== 'object') return false;
+    const rec = item as Record<string, unknown>;
+    return isSafeLocalUrl(rec.url) && typeof rec.title === 'string';
+  }
+
+  function isValidRecent(item: unknown): item is { title: string; url: string; section: string } {
+    if (!item || typeof item !== 'object') return false;
+    const rec = item as Record<string, unknown>;
+    return isSafeLocalUrl(rec.url) && typeof rec.title === 'string' && typeof rec.section === 'string';
+  }
+
+  async function importProgress(file: File): Promise<void> {
+    try {
+      const text = await file.text();
+      const parsed: unknown = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object') {
+        announceBackup('Arquivo inválido.');
+        return;
+      }
+
+      const data = parsed as Record<string, unknown>;
+      const mastered = Array.isArray(data.mastered) ? data.mastered.filter(isSafeLocalUrl) : [];
+      const bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks.filter(isValidBookmark) : [];
+      const recent = Array.isArray(data.recent) ? data.recent.filter(isValidRecent) : [];
+      const theme = data.theme === 'dark' ? 'dark' : 'light';
+
+      localStorage.setItem(STORAGE_KEYS.mastered, JSON.stringify(mastered));
+      localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarks));
+      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(recent));
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (meta) meta.content = theme;
+      if (themeMeta) themeMeta.content = theme === 'dark' ? '#141619' : '#fcfcfb';
+
+      syncRailProgress();
+      window.dispatchEvent(new CustomEvent('css-lab:memory-updated'));
+      announceBackup('Progresso restaurado.');
+    } catch {
+      announceBackup('Arquivo inválido.');
+    }
+  }
+
+  function closeDrawer(): void {
+    const drawer = document.getElementById('rail-mobile-drawer') as HTMLDialogElement | null;
+    if (drawer?.open) {
+      drawer.close();
+    }
+  }
+
+  function isOutsideClick(event: PointerEvent, el: Element): boolean {
+    const rect = el.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    );
+  }
+
+  function bindRail(): void {
+    syncRailProgress();
+
+    const drawer = document.getElementById('rail-mobile-drawer') as HTMLDialogElement | null;
+    if (drawer && drawer.dataset.bound !== 'true') {
+      drawer.dataset.bound = 'true';
+      drawer.addEventListener('close', () => {
+        const trigger = document.getElementById('rail-mobile-trigger');
+        trigger?.setAttribute('aria-expanded', 'false');
+        if (lastDrawerTrigger && lastDrawerTrigger.isConnected) {
+          lastDrawerTrigger.focus();
+        }
+        lastDrawerTrigger = null;
+      });
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        let downOutside = false;
+        drawer.addEventListener('pointerdown', (e) => {
+          downOutside = isOutsideClick(e, drawer);
+        });
+        drawer.addEventListener('pointerup', (e) => {
+          if (downOutside && isOutsideClick(e, drawer)) {
+            drawer.close();
+          }
+        });
+      }
+    }
+
+    document.querySelectorAll<HTMLInputElement>('[data-backup-file]').forEach((input) => {
+      if (input.dataset.bound === 'true') return;
+      input.dataset.bound = 'true';
+      input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        if (file) {
+          void importProgress(file);
+        }
+        input.value = '';
+      });
+    });
+  }
+
+  if (!(window as unknown as Record<string, boolean>).__cssLabRailBound) {
+    (window as unknown as Record<string, boolean>).__cssLabRailBound = true;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+
+      const trigger = target.closest<HTMLElement>('#rail-mobile-trigger');
+      if (trigger) {
+        const drawer = document.getElementById('rail-mobile-drawer') as HTMLDialogElement | null;
+        if (drawer && !drawer.open) {
+          lastDrawerTrigger = trigger;
+          drawer.showModal();
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+
+      if (target.closest('#rail-mobile-close') || target.closest('#rail-mobile-drawer a') || target.closest('#rail-mobile-drawer [data-open-search]')) {
+        closeDrawer();
+        return;
+      }
+
+      if (target.closest('[data-backup-export]')) {
+        exportProgress();
+        return;
+      }
+
+      const importBtn = target.closest<HTMLElement>('[data-backup-import]');
+      if (importBtn) {
+        const root = importBtn.closest('[data-backup-root]');
+        const fileInput = root?.querySelector<HTMLInputElement>('[data-backup-file]');
+        fileInput?.click();
+      }
+    });
+
+    window.addEventListener('css-lab:memory-updated', syncRailProgress);
+    window.addEventListener('storage', syncRailProgress);
+    document.addEventListener('astro:page-load', bindRail);
+  }
+
+  bindRail();
+</script>
+
+<style>
+  /* ─── Mobile Topbar (only <= 1024px) ─────────────────── */
+  .mobile-topbar {
+    display: none;
+  }
+
+  @media (max-width: 1024px) {
+    .mobile-topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-nav);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      block-size: 3.5rem;
+      padding-inline: var(--space-s);
+      padding-block-start: env(safe-area-inset-top, 0px);
+      background-color: var(--color-bg);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .mobile-topbar .rail-brand {
+      min-block-size: 44px;
+    }
+  }
+
+  .mobile-topbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .mobile-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (max-width: 1024px), (pointer: coarse) {
+    .mobile-icon-btn {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mobile-icon-btn:hover {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-strong);
+    }
+  }
+
+  .hamburger {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+    inline-size: 16px;
+  }
+
+  .hamburger span {
+    display: block;
+    block-size: 1.75px;
+    inline-size: 100%;
+    border-radius: 1px;
+    background-color: currentColor;
+  }
+
+  /* ─── Desktop Persistent Rail ───────────────────────── */
+  .site-rail {
+    inline-size: 16.5rem;
+    flex-shrink: 0;
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    background-color: var(--color-shell-bg);
+    border-inline-end: 1px solid var(--color-border);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (max-width: 1024px) {
+    .site-rail {
+      display: none;
+    }
+  }
+
+  .rail-inner {
+    min-block-size: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.7rem 0.75rem 0.65rem;
+  }
+
+  .rail-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .rail-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-text-strong);
+    align-self: flex-start;
+  }
+
+  .rail-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
+    border-radius: 6px;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .rail-brand-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text-strong);
+  }
+
+  .rail-tracks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--radius-s);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border);
+  }
+
+  .rail-track-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.28rem 0.4rem;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-fg-muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .rail-track-pill.active {
+    background-color: var(--color-accent-muted);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rail-track-pill:not(.active):hover {
+      background-color: var(--color-surface);
+      color: var(--color-text-strong);
+      text-decoration: none;
+    }
+  }
+
+  .rail-search-btn {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    padding: 0.44rem 0.65rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-fg-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rail-search-btn:hover {
+      border-color: var(--color-border-hover);
+      color: var(--color-text-strong);
+    }
+  }
+
+  .rail-search-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .rail-search-kbd {
+    font-size: 11px;
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-inset);
+    color: var(--color-fg-muted);
+  }
+
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1 0 auto;
+  }
+
+  .rail-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .rail-group-title {
+    padding-inline: 0.5rem;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--color-fg-muted);
+  }
+
+  .rail-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .rail-link {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.5rem;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--color-fg);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .rail-link.active {
+    background-color: var(--color-surface-active);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rail-link:not(.active):hover {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-strong);
+      text-decoration: none;
+    }
+  }
+
+  .rail-active-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .rail-link-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rail-pillar-count,
+  .rail-ext {
+    margin-inline-start: auto;
+    font-size: 11px;
+    color: var(--color-fg-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .rail-pillar-count.is-active {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .rail-gh-icon {
+    flex-shrink: 0;
+  }
+
+  .rail-footer {
+    margin-block-start: auto;
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .rail-theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .rail-theme-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .rail-footer-label {
+    font-size: 12px;
+    color: var(--color-fg-muted);
+  }
+
+  .rail-backup-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .rail-backup-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .rail-backup-btn {
+    padding: 0.34rem 0.5rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--color-border);
+    background-color: transparent;
+    color: var(--color-fg-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rail-backup-btn:hover {
+      background-color: var(--color-bg-hover);
+      border-color: var(--color-border-hover);
+      color: var(--color-text-strong);
+    }
+  }
+
+  .rail-backup-status {
+    margin: 0;
+    font-size: 11px;
+    color: var(--color-fg-muted);
+  }
+
+  .rail-backup-status:empty {
+    display: none;
+  }
+
+  /* ─── Mobile Drawer (<dialog>) ──────────────────────── */
+  .rail-drawer {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: none;
+    inline-size: min(20rem, 90vw);
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    background-color: var(--color-shell-bg);
+    color: var(--color-text);
+    border-inline-start: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    transform: none;
+  }
+
+  .rail-drawer[open] {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-drawer[open] {
+      animation: rail-drawer-in 140ms var(--ease-out);
+    }
+  }
+
+  @keyframes rail-drawer-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .rail-drawer::backdrop {
+    background-color: rgb(15 17 20 / 0.45);
+  }
+
+  .rail-drawer-panel {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .rail-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.9rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .rail-drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .rail-drawer-footer {
+    padding: 0.75rem 0.9rem;
+    margin-block-start: 0;
+  }
+</style>

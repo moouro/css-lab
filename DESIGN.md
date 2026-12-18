@@ -1,58 +1,62 @@
-# DESIGN.md — Padrão de Design Engineering (CSS Lab)
+# DESIGN.md — CSS Lab
 
-Regras concretas de UI, motion, mobile-native e texto para o **CSS Lab** (`https://css.mouro.dev`).
-Antes de criar ou alterar qualquer componente visual, consulte este arquivo e `design-system/css-lab/MASTER.md`.
+Direção de design deste site e da família de trilhas de estudo da qual ele faz parte. Este arquivo é a autoridade de direção visual, componentes e acessibilidade. Skills executam dentro dele; nenhuma skill redefine o que está aqui.
 
----
+## Família e identidade
 
-## Surfaces & Depth
+Três trilhas irmãs compartilham o mesmo esqueleto: rail lateral, seletor de trilha, busca com Ctrl/⌘K, progresso salvo no navegador, backup secundário e os mesmos neutros. O que muda entre elas é a paleta semântica, que nomeia o papel de cada tecnologia, não a cor do logo:
 
-- **Identidade:** Plataforma de estudos com superfícies foscas em camadas (referência visual de superfícies: Woday / Monera) e workspace 2-Pane nos guias — hierarquia física em **3 níveis**:
-  - **Claro (padrão estrito):** Base recuada `--color-shell-bg` (`#f3f3f1`), Folha principal `--color-sheet-bg` / `--color-bg` (`#fcfcfb`), Card elevado `--color-surface` (`#ffffff`), Card ativo / Hover `#e8e8e4`, Popover `#ffffff`.
-  - **Escuro (apenas via alternador):** Base recuada `--color-shell-bg` (`#101215`), Folha principal `--color-sheet-bg` / `--color-bg` (`#141619`), Card elevado / Sidebar guias `#1b1e23`, Card ativo / Hover `#252931`, Popover `#20242c`.
-- **Bordas & Raios:** bordas hairline (`rgb(24 24 27 / 0.09)` no claro / `rgb(255 255 255 / 0.08)` no escuro); raios `6px` (chips, botões pequenos), `12px` (cards, inputs, popovers, FAQ), `16px` (folha principal, painéis largos, modais).
-- **Layout 2-Pane + TOC largo:** Nos guias (`DocLayout`), sidebar esquerda fixa (`17.5rem`, recolhível com persistência em `localStorage`) com filtro rápido inline + Canvas amplo com barra superior (`Recolher sidebar` + popover `•••`) e TOC à direita em `> 1280px`.
-- **Dashboard da Home:** Sidebar calma sobre a base recuada (`--color-shell-bg`, grupos em *sentence case*, item ativo com pílula `--color-surface-active` e ponto circular `rebeccapurple`) + folha principal elevada (`--color-sheet-bg`, `border-radius: 16px`, borda hairline `1px`), faixa de visão geral com 4 KPIs reais em `tabular-nums`, cartões persistentes *"Continuar estudando"* e *"Guias salvos"* com estados vazios honestos, grade `3×3` dos 9 pilares com progresso real contínuo e `HeroLabDemo`/FAQ integrados sem *eyebrows* acima de títulos.
-- **Acessibilidade de materiais:** `@media (prefers-reduced-transparency: reduce)` remove blur e eleva a opacidade do header (`--color-header-bg` em `0.98`).
-- **Contenção de scroll:** toda região rolável interna (`.home-sidebar`, `.sidebar-scroll-area`, `.toc-sticky`, `.mobile-collection-content`, `.mobile-drawer`, `#pagefind-container`) usa `overscroll-behavior: contain`.
+- **HTML — argila, estrutura.**
+- **CSS — violeta, composição.** Acento `rebeccapurple` `#663399` no tema claro e `#a78bfa` no tema escuro.
+- **JS — ciano elétrico, execução.**
 
-## Color & Theme
+O acento aparece só em ação principal, estado ativo, progresso, foco e identidade da trilha. Números, breadcrumbs, selos decorativos e metadados ficam em neutros. Status usa cor própria de status, nunca o acento.
 
-- **Claro como padrão estrito:** `color-scheme: light` na raiz e `<meta name="color-scheme" content="light" />`; modo escuro (`#141619`) ativado apenas pelo alternador (`localStorage: css-lab-theme`), nunca automaticamente via `prefers-color-scheme`. Paridade nativa preservada via `light-dark()` em `src/styles/tokens.css`.
-- **Acento único (CSS oficial):** `rebeccapurple` (`#663399` no claro / `#a78bfa` no escuro) em emblema, estados ativos, barras de progresso, CTA primário, foco, `caret-color` e scroll-spy. Sem segundo acento vivo.
-- **Chrome do navegador:** `<meta name="theme-color" content="#fcfcfb">` dinâmico atualizado pelo script anti-FOUC e por `ThemeToggle.astro` (`#fcfcfb` no claro / `#141619` no escuro).
+## Estrutura
 
-## Typography & Iconography
+- Rail lateral é o esqueleto: identidade da trilha, seletor HTML/CSS/JS, busca, os pilares com progresso, referência e, no rodapé, tema e backup. Não existe header superior competindo com o rail.
+- Home é um painel de estudo, não uma landing: continuar de onde parou com progresso real, números reais do navegador, pilares com progresso por pilar, guias salvos e recentes. Sem gamificação inventada; estado vazio honesto.
+- Guia tem coluna de leitura com largura estável do início ao fim e sumário fixo (sticky) que não some na rolagem. Em páginas que não são guia, o sumário se chama pelo que é: nesta página, seções da folha, perguntas.
+- Backup do progresso é secundário: botões discretos, sem cor de destaque, nunca competindo com o conteúdo.
 
-- **Fontes 100% self-hosted:** `IBM Plex Sans` (400–700) para interface/leitura e `JetBrains Mono` (variable) para código e metadados. Nunca adicionar CDNs externos (mantém CSP `font-src 'self' data:;`).
-- **Ícones:** apenas SVG inline centralizado em `src/components/ui/UiIcon.astro` (`stroke-width="1.75"`, `aria-hidden="true"`). Sem emojis na UI.
+## Temas
 
-## Motion
+Claro é o padrão. Escuro existe por alternador persistido e nunca entra sozinho pela preferência do sistema. Os dois temas usam os mesmos neutros da família; o acento clareia no escuro para manter contraste. Sem flash de tema errado ao recarregar.
 
-- **Curvas (`src/styles/tokens.css`):**
-  - `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` para entradas, hovers e respostas diretas.
-  - `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` para drawers e sheets.
-  - Nunca usar `ease-in` em controles de UI (passa sensação lenta).
-- **Durações:** `--duration-fast: 150ms`, `--duration-normal: 200ms`, `--duration-slow: 320ms`. Transições de UI ficam abaixo de `300ms`.
-- **Origem e escala:** popovers e dropdowns (`.dropdown-menu`) animam a partir do gatilho (`transform-origin: top left`, `scale(0.96) translateY(-4px)` -> `scale(1) translateY(0)` em `180ms`). Nunca animar a partir de `scale(0)`.
-- **Mobile Drawer (`@starting-style`):** `.mobile-drawer` entra e sai com `translateX(100%)` -> `translateX(0)` em `320ms var(--ease-drawer)` (`transition-behavior: allow-discrete`), sem JavaScript de animação.
-- **Feedback tátil:** controles clicáveis (`button:not(:disabled):active`, `[role="button"]:active`) respondem com `transform: scale(0.97)` em `120ms`. Botão de copiar código anima a troca de ícone (`scale(0.75)` -> `1` em `160ms var(--ease-out)`).
-- **Propriedades explícitas:** nunca usar `transition: all`. Animar apenas propriedades específicas (`opacity`, `transform`, `color`, `background-color`, `border-color`, `box-shadow`).
-- **Ações disparadas por teclado nunca animam:** `CommandPalette.astro` (`⌘K` / `/`) abre e fecha instantaneamente, sem atraso de transição.
+## Componentes de ensino
 
-## Mobile-Native
+- **Playground:** código e preview lado a lado no desktop, empilhados no celular, sem rolagem horizontal permanente e sem linha cortada.
+- **Comparativo:** jeito comum contra jeito moderno, com cor de status nos cabeçalhos e nota de impacto curta.
+- **Suporte nos navegadores:** selo de status e versões mínimas por navegador, legível sem depender só de cor. Recurso que ainda não é Baseline entra marcado como chegando agora, com fallback.
+- **Marcar como dominado:** ação clara no fim da leitura, com estado pressionado acessível e navegação anterior/próxima.
+- Código longo quebra linha ou rola de forma discreta dentro do painel; a página nunca rola na horizontal.
 
-- **Viewport:** `width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content`.
-- **Safe areas:** `.site-header` usa `padding-block-start: env(safe-area-inset-top, 0px)` e `.mobile-drawer-content` respeita `env(safe-area-inset-bottom)`.
-- **Piso de toque (`src/styles/global.css`):**
-  - `-webkit-tap-highlight-color: transparent` e `-webkit-text-size-adjust: 100%` em `html`.
-  - `touch-action: manipulation` em `button, a, [role="button"]`.
-  - `user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;` em botões.
-  - `@media (pointer: coarse) { input, textarea, select { font-size: 16px; } }` para evitar zoom automático no iOS.
-- **Hover isolado:** toda regra `:hover` fica dentro de `@media (hover: hover) and (pointer: fine)` para eliminar *sticky hover* em telas touch.
+## Acessibilidade como critério de aprovação
 
-## Copy & Autoria
+Uma tela só está pronta quando passa nisto:
 
-- **Tom:** técnico, direto, escrito de desenvolvedor para desenvolvedor (`human-writing`). Preferir dados concretos (ex.: "9 pilares · 13 primitivas · 88 guias") a adjetivos vazios ("robusto", "inovador", "em milissegundos").
-- **Posicionamento:** referência pública de CSS moderno que também funciona como vitrine técnica do autor.
-- **Assinatura discreta:** link `mouro.dev ↗` apenas no rodapé (`Footer.astro`) e no rodapé do menu mobile (`Header.astro`), mantendo a barra superior limpa.
+- Link de salto para o conteúdo como primeiro foco, foco visível em tudo que é interativo.
+- Teclado completo: busca abre com Ctrl/⌘K, Esc fecha e devolve o foco, acordeões e pilares operam por teclado, sair de diálogo ou popover devolve o foco para lugar previsível e visível.
+- Contraste de texto comum e pequeno confortável nos dois temas, medido, não estimado.
+- Nome acessível em todo controle; texto visível e aria-labels em português natural.
+- Movimento respeita `prefers-reduced-motion`; entrada e saída de diálogo e popover sem prender foco.
+- Larguras 360, 390, 768 e 1280 sem rolagem horizontal da página e sem conteúdo cortado.
+
+## Texto
+
+Português direto e prático, escrito para quem está aprendendo. Termos técnicos consagrados ficam em inglês quando são o nome da coisa, com explicação natural ao redor. Nome de seção em português: folha de consulta, perguntas frequentes, projetos. Todo texto visível novo ou alterado passa pela revisão de escrita humanizada antes de entrar. Texto de guia só muda com aprovação explícita do conteúdo.
+
+## Uma autoridade por decisão
+
+- Direção visual e componentes: este arquivo.
+- Revisão crítica: impeccable, só apontando desvio desta direção.
+- Movimento e interação: emil-design-eng e animate, apenas onde houver transição ou estado.
+- Acessibilidade e padrões web: modern-web-guidance e web-design-guidelines.
+- Responsivo: mobile-native e break-ui.
+- Texto: human-writing.
+- Medição no navegador: Chrome DevTools. Documentação de API: Context7, só em dúvida real.
+- Proibidas: ui-ux-pro-max e qualquer skill de direção visual não listada aqui. Se uma delas for acionada, a orientação dela é ignorada.
+
+## Preservação
+
+URLs, conteúdo aprovado, progresso salvo, guias salvos e recentes não mudam em etapa de design. Expansão de conteúdo entra dentro dos pilares existentes, com suporte de navegador honesto e fallback quando o recurso ainda não é Baseline.

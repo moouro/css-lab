@@ -12,8 +12,9 @@
   }
 
   .hub-badge {
-    color: var(--color-accent);
-    background-color: var(--color-accent-muted);
+    color: var(--color-fg-muted);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-border);
     padding-inline: 0.7em;
     padding-block: 0.2em;
     border-radius: var(--radius-full);
@@ -40,7 +41,6 @@
     border-radius: var(--radius-l);
     background-color: var(--color-bg-surface);
     border: 1px solid var(--color-border);
-    border-inline-start: 3px solid var(--color-accent);
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
@@ -179,11 +179,6 @@
     }
 
     .hub-card-link:hover .hub-card-title {
-      color: var(--color-accent);
-    }
-
-    .hub-card-link:hover .badge-difficulty {
-      background-color: var(--color-accent-muted);
       color: var(--color-accent);
     }
 

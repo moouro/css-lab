@@ -1,0 +1,158 @@
+---
+title: "View Transitions"
+description: "Crie transições suaves entre estados na mesma página e entre documentos HTML usando View Transitions como melhoria progressiva."
+draft: false
+publishDate: 2026-12-18
+tags: ["view-transitions", "navigation", "progressive-enhancement", "motion"]
+difficulty: "intermediate"
+order: 14
+feature: "view-transitions"
+browserSupport: "wide"
+canIUseId: "view-transitions"
+relatedContent:
+  - "scroll-driven-animations"
+  - "reduced-motion"
+layoutPrimitives:
+  - "box"
+  - "stack"
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="limited"
+  label="Disponibilidade parcial"
+  chrome="111+ (SPA) / 126+ (MPA)"
+  edge="111+ (SPA) / 126+ (MPA)"
+  safari="18+ (SPA) / 18.2+ (MPA)"
+  firefox="144+ (SPA) / Parcial (MPA)"
+  fallbackNote="Sem suporte, a troca de estado ou navegação acontece instantaneamente sem quebrar a página."
+/>
+
+## Conceito
+
+A API de View Transitions captura uma foto do estado anterior e outra do novo estado, fazendo a interpolação em CSS.
+
+- **Mesma página (SPA):** chame `document.startViewTransition(() => atualizarDOM())`.
+- **Entre documentos (MPA):** adicione `@view-transition { navigation: auto; }` no CSS das páginas da mesma origem.
+
+Dê um `view-transition-name` único para os elementos que devem deslizar ou mudar de lugar em vez de apenas cruzar opacidade.
+
+## Exemplo testável
+
+Clique nas abas abaixo. Quando o navegador suporta `document.startViewTransition` e o usuário não pediu movimento reduzido, o painel transiciona suavemente. Caso contrário, a troca é imediata.
+
+<Playground
+  title="Troca de estado com View Transition"
+  controls={false}
+  code={`/* Entre documentos (MPA) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Na mesma página (SPA) */
+.painel-ativo {
+  view-transition-name: vt-painel;
+}
+
+if (document.startViewTransition && !prefersReduced) {
+  document.startViewTransition(() => aplicarEstado());
+} else {
+  aplicarEstado();
+}`}
+>
+  <style is:inline>{`
+    .vt-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .vt-tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .vt-tab {
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-fg-muted);
+      font-size: var(--step--1);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .vt-tab[aria-pressed="true"] {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-muted);
+      font-weight: 600;
+    }
+    .vt-panel {
+      view-transition-name: vt-demo-panel;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-m);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--step--1);
+    }
+    .vt-panel strong {
+      display: block;
+      color: var(--color-text-strong);
+      margin-block-end: 0.25rem;
+    }
+  `}</style>
+  <div class="vt-demo" data-vt-demo>
+    <div class="vt-tabs" role="group" aria-label="Escolher painel">
+      <button type="button" class="vt-tab" data-vt-tab="flex" aria-pressed="true">Flexbox</button>
+      <button type="button" class="vt-tab" data-vt-tab="grid" aria-pressed="false">Grid</button>
+      <button type="button" class="vt-tab" data-vt-tab="container" aria-pressed="false">@container</button>
+    </div>
+    <div class="vt-panel" data-vt-panel>
+      <strong>Flexbox</strong>
+      Distribui itens em uma direção com alinhamento e quebra automática.
+    </div>
+  </div>
+  <script is:inline>{`
+    (function () {
+      const root = document.querySelector('[data-vt-demo]');
+      if (!root || root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+      const panel = root.querySelector('[data-vt-panel]');
+      const buttons = root.querySelectorAll('[data-vt-tab]');
+      const copy = {
+        flex: ['Flexbox', 'Distribui itens em uma direção com alinhamento e quebra automática.'],
+        grid: ['Grid', 'Alinha elementos em linhas e colunas simultâneas com fr, minmax() e subgrid.'],
+        container: ['@container', 'Adapta o componente ao espaço do próprio bloco, sem depender da janela.']
+      };
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-vt-tab');
+          const apply = () => {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            if (panel && copy[key]) {
+              const title = document.createElement('strong');
+              title.textContent = copy[key][0];
+              panel.replaceChildren(title, document.createTextNode(copy[key][1]));
+            }
+          };
+          if (typeof document.startViewTransition === 'function' && !reduce) {
+            document.startViewTransition(apply);
+          } else {
+            apply();
+          }
+        });
+      });
+    })();
+  `}</script>
+</Playground>
+
+## Pontos de atenção
+
+- Nunca repita o mesmo `view-transition-name` em dois elementos visíveis ao mesmo tempo; se repetir, a transição é cancelada.
+- Desligue ou encurte durações com `@media (prefers-reduced-motion: reduce)`.

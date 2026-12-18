@@ -100,8 +100,11 @@ const { title, url } = Astro.props;
     }
 
     saveBookmarks(current);
+    syncBookmarkButtons();
+    window.dispatchEvent(new CustomEvent('css-lab:memory-updated'));
   });
 
+  window.addEventListener('css-lab:memory-updated', syncBookmarkButtons);
   document.addEventListener('astro:page-load', syncBookmarkButtons);
 </script>
 

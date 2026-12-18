@@ -5,13 +5,17 @@ export interface Props {
   title?: string;
   defaultSpace?: string;
   controls?: boolean;
+  code?: string;
 }
 
 const {
   title = 'Laboratório Interativo',
   defaultSpace = '1.5rem',
   controls = true,
+  code,
 } = Astro.props;
+
+const hasCode = Boolean(code) || Astro.slots.has('code');
 
 const parsedPx = defaultSpace.endsWith('rem')
   ? Math.round(parseFloat(defaultSpace) * 16)
@@ -43,6 +47,7 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
             max="48"
             value={String(initialPx)}
             class="range-control"
+            aria-label="Ajustar espaçamento do exemplo"
           />
           <span class="range-val font-mono text-xs">{initialPx}px</span>
         </label>
@@ -50,11 +55,35 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
     </div>
   </div>
 
-  <div class="playground-canvas">
-    <div class="canvas-target">
-      <slot />
+  {hasCode ? (
+    <div class="playground-split">
+      <div class="playground-pane">
+        <span class="playground-pane-label font-mono text-xs">Código</span>
+        <div class="playground-code-wrap">
+          {code ? (
+            <pre class="playground-code"><code>{code}</code></pre>
+          ) : (
+            <slot name="code" />
+          )}
+        </div>
+      </div>
+
+      <div class="playground-pane">
+        <span class="playground-pane-label font-mono text-xs">Preview</span>
+        <div class="playground-canvas">
+          <div class="canvas-target">
+            <slot />
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  ) : (
+    <div class="playground-canvas">
+      <div class="canvas-target">
+        <slot />
+      </div>
+    </div>
+  )}
 </div>
 
 <script>
@@ -142,8 +171,41 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
     border-radius: var(--radius-l);
     padding: var(--space-s);
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-sm);
     margin-block: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  .playground-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: stretch;
+  }
+
+  .playground-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+
+  .playground-pane-label {
+    color: var(--color-fg-muted);
+    font-weight: 500;
+  }
+
+  .playground-code-wrap {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .playground-code-wrap :global(pre) {
+    margin: 0;
+    block-size: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 
   .playground-title-wrap {
@@ -153,7 +215,7 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
   }
 
   :global(.playground-icon) {
-    color: var(--color-accent);
+    color: var(--color-fg-muted);
   }
 
   .preset-btn {
@@ -194,12 +256,30 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
     background-color: var(--color-bg-inset);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-m);
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: visible;
     resize: horizontal;
     inline-size: 100%;
     min-inline-size: min(260px, 100%);
     max-inline-size: 100%;
     margin-inline: auto;
+  }
+
+  @media (min-width: 769px) and (max-width: 1380px) {
+    .playground-split {
+      gap: var(--space-xs);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .playground-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .playground-canvas {
+      resize: none;
+      padding: var(--space-s);
+    }
   }
 
   .range-control {
@@ -208,10 +288,11 @@ const initialPx = Number.isFinite(parsedPx) ? Math.min(48, Math.max(4, parsedPx)
     inline-size: 96px;
   }
 
-  @media (pointer: coarse) {
+  @media (max-width: 768px), (pointer: coarse) {
     .preset-btn {
-      min-block-size: 36px;
-      padding-inline: 0.65rem;
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      padding-inline: 0.7rem;
     }
   }
 </style>

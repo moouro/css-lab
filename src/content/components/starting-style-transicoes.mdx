@@ -1,0 +1,145 @@
+---
+title: "@starting-style e transições discretas"
+description: "Anime a entrada e a saída de <dialog>, popover e elementos que alternam display: none usando apenas CSS."
+draft: false
+publishDate: 2026-12-18
+tags: ["components", "starting-style", "allow-discrete", "dialog", "popover"]
+difficulty: "intermediate"
+order: 11
+anatomy:
+  - "@starting-style para o estado inicial de entrada"
+  - "transition-behavior: allow-discrete para display e overlay"
+  - "popover ou <dialog> na Top Layer"
+hasPlayground: true
+a11yNotes: "A animação é puramente visual e respeita prefers-reduced-motion. O foco e o fechamento via Esc seguem o comportamento nativo do popover e do <dialog>."
+relatedContent:
+  - "modals"
+  - "dropdowns"
+layoutPrimitives:
+  - "box"
+  - "stack"
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="baseline"
+  label="Baseline 2024 (com fallback instantâneo)"
+  chrome="117+"
+  edge="117+"
+  safari="17.5+"
+  firefox="129+"
+  fallbackNote="Em versões mais antigas, o popover e o diálogo abrem e fecham normalmente sem transição."
+/>
+
+## Conceito
+
+Antes do `@starting-style`, elementos que saíam de `display: none` não tinham um "quadro anterior" para animar. Por isso era comum recorrer a `setTimeout` ou bibliotecas externas só para animar a abertura de um modal ou popover.
+
+Com duas regras CSS nativas, o navegador resolve entrada e saída:
+
+- `@starting-style` define de onde o elemento parte no instante em que entra na tela.
+- `transition-behavior: allow-discrete` segura a mudança de `display` e `overlay` até a transição de saída terminar.
+
+## Exemplo testável
+
+Abra e feche o popover abaixo. A transição anima `opacity` e `transform` na abertura e no fechamento sem uma linha de JavaScript.
+
+<Playground
+  title="Popover animado com @starting-style"
+  controls={false}
+  code={`.painel-pop {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+.painel-pop:popover-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .painel-pop:popover-open {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}`}
+>
+  <style is:inline>{`
+    .ss-demo {
+      display: flex;
+      align-items: center;
+      min-block-size: 96px;
+    }
+    .ss-trigger {
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-surface);
+      color: var(--color-text-strong);
+      font-size: var(--step--1);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ss-popover {
+      margin: auto;
+      padding: 1rem 1.2rem;
+      max-inline-size: 22rem;
+      border-radius: var(--radius-l);
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-popover-bg);
+      color: var(--color-text);
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      transition:
+        opacity 180ms ease-out,
+        transform 180ms ease-out,
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+    .ss-popover:popover-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    @starting-style {
+      .ss-popover:popover-open {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+    }
+    .ss-popover::backdrop {
+      background-color: rgb(15 17 20 / 0.35);
+    }
+    .ss-popover p {
+      margin: 0.25rem 0 0;
+      font-size: var(--step--1);
+      color: var(--color-fg-muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ss-popover {
+        transition: none;
+      }
+    }
+  `}</style>
+  <div class="ss-demo">
+    <button type="button" class="ss-trigger" popovertarget="demo-ss-pop">
+      Abrir popover animado
+    </button>
+    <div id="demo-ss-pop" popover="auto" class="ss-popover">
+      <strong>Entrada e saída em CSS</strong>
+      <p>Pressione Esc ou clique fora para fechar.</p>
+    </div>
+  </div>
+</Playground>
+
+## Pontos de atenção
+
+- Inclua `overlay` na lista de `transition` quando usar `<dialog>` ou `popover`, senão o elemento sai da Top Layer antes de terminar o fade-out.
+- Sempre anule a transição dentro de `@media (prefers-reduced-motion: reduce)`.

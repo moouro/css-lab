@@ -331,10 +331,14 @@
     }
   }
 
-  @media (pointer: coarse) {
+  @media (max-width: 768px), (pointer: coarse) {
     .code-copy-btn {
-      min-inline-size: 40px;
-      min-block-size: 40px;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+
+    .code-block-wrapper > pre {
+      padding-inline-end: 3.5rem;
     }
   }
 

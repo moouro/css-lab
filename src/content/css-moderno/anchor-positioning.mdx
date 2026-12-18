@@ -1,0 +1,139 @@
+---
+title: "Anchor Positioning"
+description: "Ancore tooltips, menus e popovers ao botão gatilho em CSS puro, com reposicionamento automático quando falta espaço na tela."
+draft: false
+publishDate: 2026-12-18
+tags: ["anchor-positioning", "popover", "tooltip", "menu", "position-area"]
+difficulty: "advanced"
+order: 12
+feature: "anchor-positioning"
+browserSupport: "emerging"
+canIUseId: "css-anchor-positioning"
+relatedContent:
+  - "container-queries"
+  - "has-selector"
+layoutPrimitives:
+  - "box"
+  - "stack"
+---
+
+import BrowserSupport from '@/components/content/BrowserSupport.astro';
+import Playground from '@/components/content/Playground.astro';
+
+<BrowserSupport
+  status="limited"
+  label="Disponibilidade limitada"
+  chrome="125+"
+  edge="125+"
+  safari="26+"
+  firefox="147+"
+  fallbackNote="Onde anchor-name não existe, use position: fixed centralizado ou o comportamento padrão do popover com @supports not (anchor-name: --a)."
+/>
+
+## Conceito
+
+Posicionar um menu ou tooltip exatamente ao lado de um botão sempre exigiu medir coordenadas com `getBoundingClientRect()` em JavaScript. O CSS Anchor Positioning move essa relação para o motor de layout.
+
+Você dá um nome ao elemento de referência com `anchor-name`, liga o flutuante com `position-anchor` e escolhe o lado com `position-area`. Se faltar espaço na borda da janela, `position-try-fallbacks` tenta outra posição sozinho.
+
+## Exemplo testável
+
+Clique no botão abaixo para abrir o menu nativo. Em navegadores com suporte, ele se ancora logo abaixo do botão e inverte de lado se encostar na borda. Em navegadores sem suporte, o menu abre centralizado como fallback.
+
+<Playground
+  title="Menu ancorado sem JavaScript"
+  controls={false}
+  code={`.gatilho {
+  anchor-name: --menu-btn;
+}
+
+.menu-flutuante {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  position-anchor: --menu-btn;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+
+@supports not (anchor-name: --menu-btn) {
+  .menu-flutuante {
+    inset: 0;
+    margin: auto;
+  }
+}`}
+>
+  <style is:inline>{`
+    .ap-demo {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-block-size: 130px;
+      padding: 0.75rem;
+    }
+    .ap-trigger {
+      anchor-name: --demo-anchor-btn;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-s);
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-surface);
+      color: var(--color-text-strong);
+      font-size: var(--step--1);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ap-popover {
+      position: fixed;
+      inset: auto;
+      margin: 0.35rem 0 0;
+      padding: 0.4rem;
+      min-inline-size: 12rem;
+      border-radius: var(--radius-m);
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-popover-bg);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      position-anchor: --demo-anchor-btn;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline;
+    }
+    .ap-popover ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ap-popover li {
+      padding: 0.35rem 0.6rem;
+      border-radius: var(--radius-s);
+      font-size: var(--step--1);
+    }
+    @supports not (anchor-name: --demo-anchor-btn) {
+      .ap-popover {
+        inset: 0;
+        margin: auto;
+        block-size: fit-content;
+      }
+    }
+  `}</style>
+  <div class="ap-demo">
+    <button type="button" class="ap-trigger" popovertarget="demo-anchor-menu">
+      Abrir menu ancorado
+    </button>
+    <div id="demo-anchor-menu" popover="auto" class="ap-popover">
+      <ul>
+        <li>Alinhar ao topo</li>
+        <li>Duplicar bloco</li>
+        <li>Exportar CSS</li>
+      </ul>
+    </div>
+  </div>
+</Playground>
+
+## Pontos de atenção
+
+- Use nomes de âncora com prefixo `--` (dashed-ident), como `--menu-btn`.
+- Se houver vários botões iguais numa lista, cada par precisa de um `anchor-name` próprio ou escopo com `anchor-scope`.
+- Combine com o atributo nativo `popover="auto"` para ganhar fechamento com `Esc` e clique fora sem código extra.

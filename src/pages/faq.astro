@@ -128,17 +128,28 @@ const faqGroups: FaqGroup[] = [
         </header>
 
         <div class="axiom-banner">
-          <span class="text-xs font-semibold tracking-caps text-accent">Regra prática</span>
+          <span class="text-xs font-semibold tracking-caps text-muted">Regra prática</span>
           <blockquote class="axiom-quote">
             "IA acelera rascunho. Quem garante que o layout não quebra em 375px, texto longo e tema escuro é quem entende cascata, fluxo e depuração no DevTools."
           </blockquote>
         </div>
 
+        <nav class="faq-toc" aria-label="Perguntas" data-pagefind-ignore>
+          <span class="faq-toc-title text-xs">Perguntas</span>
+          <ul class="faq-toc-list">
+            {faqGroups.map((group) => (
+              <li>
+                <a href={`#${group.id}`} class="faq-toc-link">{group.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <div class="faq-sections stack" style="--stack-space: var(--space-l);">
           {faqGroups.map((group) => (
             <section class="faq-group stack" aria-labelledby={group.id} style="--stack-space: var(--space-s);">
               <div class="stack" style="--stack-space: 0.2rem;">
-                <span class="faq-group-kicker font-mono text-xs text-accent">{group.kicker}</span>
+                <span class="faq-group-kicker font-mono text-xs text-muted">{group.kicker}</span>
                 <h2 id={group.id} class="faq-group-title">{group.title}</h2>
               </div>
 
@@ -166,7 +177,7 @@ const faqGroups: FaqGroup[] = [
 
         <footer class="faq-next-card" data-pagefind-ignore>
           <div class="stack" style="--stack-space: 0.25rem;">
-            <span class="font-mono text-xs text-accent">Próximo passo</span>
+            <span class="font-mono text-xs text-muted">Próximo passo</span>
             <strong class="faq-next-title">Coloque esses conceitos à prova sem frameworks pesados</strong>
             <p class="text-sm text-muted" style="margin: 0;">
               Aplique subgrid, @container, oklch() e :has() nos 5 desafios e no projeto contínuo da trilha.
@@ -188,9 +199,48 @@ const faqGroups: FaqGroup[] = [
 </BaseLayout>
 
 <style>
+  .faq-toc {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .faq-toc-title {
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .faq-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .faq-toc-link {
+    font-size: var(--step--1);
+    color: var(--color-fg-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-toc-link:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
   .faq-group {
     padding-block-start: var(--space-m);
     border-block-start: 1px solid var(--color-border-subtle);
+    scroll-margin-block-start: 2rem;
   }
 
   .faq-group-kicker {
