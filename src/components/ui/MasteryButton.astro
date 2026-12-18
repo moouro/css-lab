@@ -9,7 +9,7 @@ export interface Props {
 
 const {
   url,
-  label = 'Dominado',
+  label = 'Marcar como dominado',
   masteredLabel = 'Dominado',
 } = Astro.props;
 ---
@@ -59,7 +59,7 @@ const {
     if (labelEl) {
       labelEl.textContent = isMastered
         ? btn.dataset.masteredLabel || 'Dominado'
-        : btn.dataset.label || 'Dominado';
+        : btn.dataset.label || 'Marcar como dominado';
     }
   }
 

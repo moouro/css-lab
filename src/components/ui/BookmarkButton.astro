@@ -18,7 +18,7 @@ const { title, url } = Astro.props;
   aria-pressed="false"
 >
   <UiIcon name="star" size={14} class="bookmark-icon" />
-  <span class="bookmark-label font-mono text-xs">Salvar na Memória</span>
+  <span class="bookmark-label font-mono text-xs">Salvar guia</span>
 </button>
 
 <script>
@@ -63,7 +63,7 @@ const { title, url } = Astro.props;
     btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
     btn.classList.toggle('bookmarked', isSaved);
     if (label) {
-      label.textContent = isSaved ? 'Salvo na Memória' : 'Salvar na Memória';
+      label.textContent = isSaved ? 'Guia salvo' : 'Salvar guia';
     }
   }
 

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Center from '@/components/layout/Center.astro';
 import { getPublishedCollection } from '@/utils/collections';
+import { formatDifficulty } from '@/utils/difficulty';
 
 const entries = await getPublishedCollection('every-layout');
 ---
@@ -44,7 +45,7 @@ const entries = await getPublishedCollection('every-layout');
                   <p class="hub-card-desc text-sm text-muted">{entry.data.problem}</p>
                 </div>
                 <footer class="hub-card-footer">
-                  <span class="badge-difficulty font-mono text-xs">{entry.data.difficulty}</span>
+                  <span class="badge-difficulty font-mono text-xs">{formatDifficulty(entry.data.difficulty)}</span>
                   <span class="hub-card-arrow" aria-hidden="true">Acessar →</span>
                 </footer>
               </article>
